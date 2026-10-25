@@ -1,0 +1,17 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Model weights are downloaded by scripts/download_model.py (about 500 MB), so they are not committed
+models/
+
+# Generated gRPC code (rebuilt from proto/ with grpc_tools.protoc)
+src/*_pb2.py
+src/*_pb2_grpc.py
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
