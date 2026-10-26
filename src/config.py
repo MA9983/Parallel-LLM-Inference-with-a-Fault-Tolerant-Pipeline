@@ -30,3 +30,21 @@ HEARTBEAT_INTERVAL_S = 0.5
 MISSED_HEARTBEATS_LIMIT = 3
 DECODE_DEADLINE_S = 2.0
 PREFILL_DEADLINE_S = 10.0
+
+# Coordinator: admission control, retry backoff on BUSY, and when to give up on a step
+MAX_IN_FLIGHT = 16
+BACKOFF_START_S = 0.01
+BACKOFF_MAX_S = 0.64
+STEP_GIVE_UP_S = 120.0
+HEARTBEAT_TIMEOUT_S = 0.5
+WORKER_START_TIMEOUT_S = 120.0
+
+# Workers drop the cache of a request nobody has touched for this long (abandoned clients).
+IDLE_TIMEOUT_S = 60.0
+# PyTorch CPU threads per worker; both workers usually share one machine, so each gets a part of it.
+TORCH_THREADS = 4
+
+# Default ports (coordinator, Worker A, Worker B)
+COORDINATOR_PORT = 50050
+WORKER_A_PORT = 50051
+WORKER_B_PORT = 50052

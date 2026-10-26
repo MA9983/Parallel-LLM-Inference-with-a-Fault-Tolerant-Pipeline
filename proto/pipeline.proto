@@ -1,0 +1,143 @@
+// Messages and services for the two-stage GPT-2 pipeline.
+//
+// Data path for one step:  coordinator -> Worker A (token IDs) -> Worker B (hidden states)
+//                          -> next token back through A -> coordinator -> client.
+//
+// Python code is generated into src/ by src/rpc.py (it runs grpc_tools.protoc when this file changes).
+
+syntax = "proto3";
+
+package pipeline;
+
+enum Kind {
+  PREFILL = 0;  // step 0: the whole prompt, starting from an empty cache
+  DECODE  = 1;  // step n >= 1: one new token on top of the cache
+  REPLAY  = 2;  // after a crash: prompt + every token generated so far, cache rebuilt from empty
+}
+
+enum Status {
+  OK           = 0;
+  BUSY         = 1;  // queue full (or this step is already being computed): back off and retry
+  OUT_OF_ORDER = 2;  // step is ahead of what the worker expects; expected_step says what it wants
+  STALE_EPOCH  = 3;  // message from before the last recovery: discarded
+  DUPLICATE    = 4;  // step already done; next_token is set only if it was the latest step
+  UNAVAILABLE  = 5;  // Worker A could not reach Worker B
+  ERROR        = 6;  // bad request (wrong positions, unknown request, ...)
+}
+
+message Tensor {
+  bytes data = 1;            // raw C-order bytes
+  repeated int32 shape = 2;
+  string dtype = 3;          // "float32" or "float16"
+}
+
+message StageRequest {
+  string request_id = 1;
+  int32 step = 2;               // 0 = prefill, 1.. = decode; for REPLAY, the step whose token it produces
+  int64 epoch = 3;              // pipeline incarnation; bumped on every recovery
+  Kind kind = 4;
+  repeated int32 token_ids = 5; // to Worker A
+  repeated int32 positions = 6; // to Worker A
+  Tensor hidden = 7;            // A to Worker B
+}
+
+message StageReply {
+  Status status = 1;
+  int32 next_token = 2;
+  bool has_token = 3;           // next_token is meaningful
+  int32 step = 4;
+  int64 epoch = 5;              // the replying worker's epoch
+  int32 expected_step = 6;      // for OUT_OF_ORDER
+  string detail = 7;
+  // Measurements for the benchmarks
+  int64 bytes_a_to_b = 8;       // activation bytes A sent to B for this step
+  double stage_a_ms = 9;        // compute time on A
+  double stage_b_ms = 10;       // compute time on B
+}
+
+message ReleaseRequest {
+  string request_id = 1;
+  int64 epoch = 2;
+}
+
+message ReleaseReply {
+  bool released = 1;
+}
+
+message HeartbeatRequest {}
+
+message HeartbeatReply {
+  string stage = 1;             // "A" or "B"
+  int64 epoch = 2;
+  int32 active_requests = 3;
+  int32 queue_depth = 4;
+  int64 rss_bytes = 5;
+  int64 cache_bytes = 6;
+  int32 pid = 7;
+}
+
+service Stage {
+  rpc Forward(StageRequest) returns (StageReply);
+  rpc Release(ReleaseRequest) returns (ReleaseReply);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatReply);
+}
+
+// ---- client <-> coordinator --------------------------------------------------------------
+
+message GenerateRequest {
+  string prompt = 1;             // text, tokenized by the coordinator ...
+  repeated int32 prompt_ids = 2; // ... or token IDs directly (takes priority if non-empty)
+  int32 max_new_tokens = 3;      // 0 = default (config.MAX_NEW_TOKENS)
+}
+
+message TokenEvent {
+  string request_id = 1;
+  int32 step = 2;
+  int32 token_id = 3;
+  string text = 4;
+  int64 epoch = 5;
+  double latency_ms = 6;         // time since the previous token (since submit, for step 0)
+  int64 bytes_a_to_b = 7;
+  double stage_a_ms = 8;
+  double stage_b_ms = 9;
+  int32 retries = 10;            // BUSY/duplicate retries spent on this step
+  bool recovered = 11;           // this token came from a replay after a crash
+}
+
+// Test / demo hook: SIGKILL a worker when some request is about to send step at_step (at_step < 0: now).
+message CrashRequest {
+  string stage = 1;   // "A" or "B"
+  int32 at_step = 2;
+}
+
+message CrashReply {
+  bool scheduled = 1;
+  string detail = 2;
+}
+
+message StatusRequest {}
+
+message RecoveryEvent {
+  string stage = 1;
+  string reason = 2;
+  int64 old_epoch = 3;
+  int64 new_epoch = 4;
+  double detected_at = 5;       // unix time the failure was declared
+  double killed_at = 6;         // unix time of an injected kill (0 if not injected)
+  double restart_ms = 7;        // declared failed -> new worker answering heartbeats
+}
+
+message StatusReply {
+  int64 epoch = 1;
+  int32 in_flight = 2;
+  int32 pid_a = 3;
+  int32 pid_b = 4;
+  repeated RecoveryEvent recoveries = 5;
+  int64 rejected = 6;           // requests refused by admission control
+}
+
+service Coordinator {
+  rpc Generate(GenerateRequest) returns (stream TokenEvent);
+  rpc InjectCrash(CrashRequest) returns (CrashReply);
+  rpc Status(StatusRequest) returns (StatusReply);
+}
