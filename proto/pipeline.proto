@@ -53,6 +53,7 @@ message StageReply {
   int64 bytes_a_to_b = 8;       // activation bytes A sent to B for this step
   double stage_a_ms = 9;        // compute time on A
   double stage_b_ms = 10;       // compute time on B
+  string stage = 11;            // "A" or "B": the worker whose rules decided `status`
 }
 
 message ReleaseRequest {

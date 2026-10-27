@@ -8,6 +8,10 @@ Rules:
   * Every token is delivered to the client exactly once: step s is yielded only after a reply carrying
     a token for step s, and the loop then moves on to s+1.
   * BUSY  -> exponential backoff, then retry the same step (safe: workers answer repeats from storage).
+  * OUT_OF_ORDER from Worker A (its cache is valid but misses steps e..s-1) -> resend only those steps,
+    using tokens the client already has, then retry step s. Nothing is delivered twice.
+    OUT_OF_ORDER from Worker B after A has moved on -> replay: A no longer has the old activations,
+    so the two caches can only be made consistent again by rebuilding both.
   * A step that fails (RPC error, A cannot reach B) -> heartbeat both workers right away. A worker that
     does not answer is declared failed. The heartbeat monitor also declares a worker failed after
     MISSED_HEARTBEATS_LIMIT misses in a row.
@@ -139,7 +143,8 @@ class Coordinator(pb_grpc.CoordinatorServicer):
 
     def _build(self, rq: RequestRun, step: int, kind: int, epoch: int) -> pb.StageRequest:
         if kind == pb.DECODE:
-            tokens = [rq.generated[-1]]
+            # Decode step s feeds the token produced by step s-1, at position prompt_len + s - 1.
+            tokens = [rq.generated[step - 1]]
             positions = [len(rq.prompt_ids) + step - 1]
         else:  # PREFILL or REPLAY: the whole sequence so far, from position 0
             tokens = rq.prompt_ids + rq.generated
@@ -153,6 +158,7 @@ class Coordinator(pb_grpc.CoordinatorServicer):
         give_up = time.monotonic() + config.STEP_GIVE_UP_S
         backoff = config.BACKOFF_START_S
         retries, replay = 0, False
+        resend: int | None = None   # while filling a gap at Worker A: the next missing step to resend
 
         async def back_off():
             nonlocal backoff
@@ -167,8 +173,13 @@ class Coordinator(pb_grpc.CoordinatorServicer):
             if epoch != rq.epoch:
                 replay = True        # a worker restarted since our last step: caches must be rebuilt
                 rq.epoch = epoch
-            kind = pb.PREFILL if step == 0 else (pb.REPLAY if replay else pb.DECODE)
-            req = self._build(rq, step, kind, epoch)
+            if replay:
+                resend = None        # a replay rebuilds everything, so there is no gap left to fill
+            if resend is not None:
+                cur, kind = resend, pb.DECODE
+            else:
+                cur, kind = step, pb.PREFILL if step == 0 else (pb.REPLAY if replay else pb.DECODE)
+            req = self._build(rq, cur, kind, epoch)
             deadline = config.DECODE_DEADLINE_S if kind == pb.DECODE else config.PREFILL_DEADLINE_S
             try:
                 reply = await self.stubs["A"].Forward(req, timeout=deadline)
@@ -179,7 +190,17 @@ class Coordinator(pb_grpc.CoordinatorServicer):
                 await back_off()
                 continue
 
-            if reply.has_token and reply.step == step and reply.status in (pb.OK, pb.DUPLICATE):
+            if cur != step and reply.status in (pb.OK, pb.DUPLICATE):
+                # A missing step was resent. Its token was delivered long ago, so it is only checked,
+                # never yielded again. DUPLICATE means a worker already had this step.
+                retries += 1
+                if reply.has_token and reply.step == cur and reply.next_token != rq.generated[cur]:
+                    log.warning("%s: resent step %d gave a different token -> replay", rq.request_id, cur)
+                    replay = True
+                else:
+                    resend = cur + 1 if cur + 1 < step else None
+                continue
+            if cur == step and reply.has_token and reply.step == step and reply.status in (pb.OK, pb.DUPLICATE):
                 return reply, retries, replay and step > 0
 
             retries += 1
@@ -194,6 +215,11 @@ class Coordinator(pb_grpc.CoordinatorServicer):
                     log.warning("worker is at epoch %d, ahead of us (%d): adopting it", reply.epoch, self.epoch)
                     self.epoch = reply.epoch
                 replay = True
+            elif reply.status == pb.OUT_OF_ORDER and reply.stage == "A" and 0 < reply.expected_step < step:
+                # Worker A's cache is fine but misses steps expected_step..step-1: resend only those.
+                log.info("%s step %d: %s -> resending steps %d..%d", rq.request_id, step, reply.detail,
+                         reply.expected_step, step - 1)
+                resend = reply.expected_step
             elif reply.status in (pb.OUT_OF_ORDER, pb.DUPLICATE):
                 # The worker has no usable cache for this request (restarted, or cache from an old epoch).
                 log.info("%s step %d: %s -> replay", rq.request_id, step, reply.detail)

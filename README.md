@@ -38,12 +38,12 @@ conda create -p ./.venv python=3.11 -y
 ## Status
 
 - [x] Phase 0: environment, pinned versions, local model, test prompts
-- [ ] Phase 1: single-process reference with a manual KV cache
-- [ ] Phase 2: in-process split into two stages
-- [ ] Phase 3: two processes over gRPC
-- [ ] Phase 4: concurrency, ordering, duplicate handling
-- [ ] Phase 5: bounded queues and backpressure
-- [ ] Phase 6: failure detection and recovery by replay
+- [x] Phase 1: single-process reference with a manual KV cache
+- [x] Phase 2: in-process split into two stages
+- [x] Phase 3: two processes over gRPC
+- [x] Phase 4: concurrency, ordering, duplicate handling (gaps at Worker A are filled by resending only the missing steps)
+- [ ] Phase 5: bounded queues and backpressure (implemented, `test_overload.py` passes; review pending)
+- [ ] Phase 6: failure detection and recovery by replay (implemented, `test_crash.py` passes; review pending)
 - [ ] Phase 7: micro-batching (optional)
 - [ ] Phase 8: benchmarks
 - [ ] Phase 9: report and demo

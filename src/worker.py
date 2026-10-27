@@ -151,6 +151,7 @@ class Worker(pb_grpc.StageServicer):
         reply.stage_a_ms = outcome.compute_ms
         if outcome.status == pb.DUPLICATE and b_reply.status == pb.OK:
             reply.status = pb.DUPLICATE
+            reply.stage = "A"
         return reply
 
     # ---- compute thread -----------------------------------------------------------------------
@@ -227,7 +228,7 @@ class Worker(pb_grpc.StageServicer):
 
     def _reply(self, req, o: Outcome):
         reply = pb.StageReply(status=o.status, step=req.step, epoch=self.epoch,
-                              expected_step=o.expected_step, detail=o.detail)
+                              expected_step=o.expected_step, detail=o.detail, stage=self.stage_name)
         if self.stage_name == "B":
             reply.stage_b_ms = o.compute_ms
             if o.output is not None:
