@@ -42,8 +42,8 @@ conda create -p ./.venv python=3.11 -y
 - [x] Phase 2: in-process split into two stages
 - [x] Phase 3: two processes over gRPC
 - [x] Phase 4: concurrency, ordering, duplicate handling (gaps at Worker A are filled by resending only the missing steps)
-- [ ] Phase 5: bounded queues and backpressure (implemented, `test_overload.py` passes; review pending)
-- [ ] Phase 6: failure detection and recovery by replay (implemented, `test_crash.py` passes; review pending)
+- [x] Phase 5: bounded queues and backpressure
+- [x] Phase 6: failure detection and recovery by replay
 - [ ] Phase 7: micro-batching (optional)
 - [ ] Phase 8: benchmarks
 - [ ] Phase 9: report and demo

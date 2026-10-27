@@ -242,9 +242,12 @@ class Coordinator(pb_grpc.CoordinatorServicer):
 
     # ---- failure detection and recovery -------------------------------------------------------
 
-    async def _heartbeat(self, stage: str) -> bool:
+    async def _heartbeat(self, stage: str, wait_for_ready: bool = False) -> bool:
+        """One heartbeat. wait_for_ready=True lets the call wait (up to the timeout) for our channel to
+        reconnect, instead of failing at once while the channel is still backing off from an old error."""
         try:
-            await self.stubs[stage].Heartbeat(pb.HeartbeatRequest(), timeout=config.HEARTBEAT_TIMEOUT_S)
+            await self.stubs[stage].Heartbeat(pb.HeartbeatRequest(), timeout=config.HEARTBEAT_TIMEOUT_S,
+                                              wait_for_ready=wait_for_ready)
             return True
         except grpc.aio.AioRpcError:
             return False
@@ -262,9 +265,14 @@ class Coordinator(pb_grpc.CoordinatorServicer):
                     await self._recover(stage, f"{self.missed[stage]} missed heartbeats", epoch)
 
     async def _check_health(self, observed_epoch: int) -> None:
-        """After a failed step: is a worker dead, or was it only slow? Two quick heartbeat rounds decide."""
+        """After a failed step: is a worker dead, or was it only slow? Two heartbeat rounds decide.
+
+        The heartbeats wait for the channel to be ready: right after a restart our channel to the new
+        worker may still be in reconnect backoff, and a fail-fast heartbeat would then declare a healthy
+        worker dead and restart it again. A dead worker still fails, because nothing answers in time.
+        """
         for attempt in range(2):
-            alive = await asyncio.gather(*(self._heartbeat(s) for s in STAGES))
+            alive = await asyncio.gather(*(self._heartbeat(s, wait_for_ready=True) for s in STAGES))
             if all(alive):
                 return
             if attempt == 0:
@@ -289,6 +297,12 @@ class Coordinator(pb_grpc.CoordinatorServicer):
                     await self._wait_for_external_restart(stage)
             except Exception:
                 log.exception("restart of worker %s failed", stage)
+            # The supervisor checked the new worker over its own connection. Ours saw the old process die
+            # and may still be waiting to reconnect, so wait until it is ready before steps resume.
+            try:
+                await asyncio.wait_for(self.channels[stage].channel_ready(), timeout=config.DECODE_DEADLINE_S)
+            except asyncio.TimeoutError:
+                log.warning("channel to worker %s not ready after restart", stage)
             restart_ms = (time.perf_counter() - t0) * 1000
             self.epoch = new
             self.missed = {s: 0 for s in STAGES}
