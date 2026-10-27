@@ -35,6 +35,27 @@ conda create -p ./.venv python=3.11 -y
 | `models/` | Local GPT-2 weights (git-ignored) |
 | `docs/` | Proposal, concept guide, writeup |
 
+## Benchmarks
+
+```bash
+./.venv/bin/python -m bench.run_all            # every experiment, 5 repeats (about an hour on a 4-core laptop)
+./.venv/bin/python -m bench.run_all --quick    # 1 repeat, fewer settings: checks that everything runs
+./.venv/bin/python -m bench.plot               # rebuild graphs and tables from the CSV files only
+```
+
+Each experiment can also run on its own (`python -m bench.e2_concurrency --help`). Raw rows go to `bench/results/*.csv`, graphs to `bench/figures/`, and every table to `bench/results/summary.md`.
+
+| Script | Experiment |
+|---|---|
+| `bench/e1_baseline.py` | E1: single process vs in-process split vs pipeline (TTFT, per-token latency) |
+| `bench/e2_concurrency.py` | E2: 1 to 16 concurrent clients (throughput, latency) |
+| `bench/e4_communication.py` | E4: bytes A to B for prompts of 16, 64, 256 tokens, float32 and float16 |
+| `bench/e5_recovery.py` | E5: kill A or B early, middle, late (detection, restart, replay time) |
+| `bench/e6_overload.py` | E6: Poisson arrivals below and above capacity, queue sizes 4, 8, 16 |
+| `bench/split_point.py` | Bonus: split 5/7, 6/6, 7/5, 8/4 (per-stage compute) |
+
+E3 (micro-batching) is not measured because Phase 7 was skipped. To measure two machines, start the workers and coordinator by hand on them and run `python -m bench.e1_baseline --external HOST:PORT --label two_machines`.
+
 ## Status
 
 - [x] Phase 0: environment, pinned versions, local model, test prompts
@@ -44,6 +65,6 @@ conda create -p ./.venv python=3.11 -y
 - [x] Phase 4: concurrency, ordering, duplicate handling (gaps at Worker A are filled by resending only the missing steps)
 - [x] Phase 5: bounded queues and backpressure
 - [x] Phase 6: failure detection and recovery by replay
-- [ ] Phase 7: micro-batching (optional)
-- [ ] Phase 8: benchmarks
+- [ ] Phase 7: micro-batching (optional, skipped for now)
+- [x] Phase 8: benchmarks (E1, E2, E4, E5, E6 and the split-point bonus)
 - [ ] Phase 9: report and demo
