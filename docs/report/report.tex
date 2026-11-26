@@ -1,0 +1,837 @@
+% Final report, Project 38: Parallel LLM Inference with a Fault-Tolerant Pipeline (Team 4).
+% Build:  cd docs/report && pdflatex report.tex && pdflatex report.tex   (twice, for references)
+% Figures are read straight from bench/figures, so rebuilding the graphs updates the report.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\graphicspath{{../../bench/figures/}}
+
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{softgray}{HTML}{F2F4F7}
+\definecolor{codegray}{HTML}{555555}
+
+\lstdefinestyle{proto}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{codegray}\itshape,
+  morekeywords={message,enum,service,rpc,returns,repeated,string,bytes,int32,int64,double,bool,stream},
+  morecomment=[l]{//},
+  frame=single, rulecolor=\color{black!15}, backgroundcolor=\color{softgray},
+  xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt, columns=fullflexible,
+}
+\lstdefinestyle{shell}{
+  basicstyle=\ttfamily\footnotesize, frame=single, rulecolor=\color{black!15},
+  backgroundcolor=\color{softgray}, columns=fullflexible, xleftmargin=4pt, xrightmargin=4pt,
+}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, labelfont=bf}
+\setlength{\parskip}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Project 38: Parallel LLM Inference}
+\fancyhead[R]{\small Team 4}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\Large Distributed Systems \par}
+  \vspace{0.6cm}
+  {\huge\bfseries Parallel LLM Inference with a\\[4pt] Fault-Tolerant Pipeline \par}
+  \vspace{0.5cm}
+  {\large Project 38 \textperiodcentered{} Final Report \par}
+  \vspace{2cm}
+  {\Large Team 4 \par}
+  \vspace{0.6cm}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Name} & \textbf{Roll number} \\
+    \midrule
+    Mohd Ahmad  & 2025201029 \\
+    Ishaan Giri & 2025201091 \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\large November 2026 \par}
+  \vspace{0.4cm}
+  {\small Code, tests and raw results:\\
+  \url{https://github.com/MA9983/Parallel-LLM-Inference-with-a-Fault-Tolerant-Pipeline} \par}
+\end{titlepage}
+
+% ---------------------------------------------------------------------------------------------------
+\section*{Abstract}
+
+We split GPT-2 small (124M parameters, 12 transformer blocks) across two worker processes that exchange
+activations over gRPC, and put a coordinator in front of them that serves concurrent clients. Each
+worker keeps a per-request KV cache, so the pipeline is a stateful distributed system: messages carry a
+request ID, a step number and an epoch, workers apply ordering rules that make every retry idempotent,
+bounded queues and admission control push back under load, and a crashed worker is restarted with a new
+epoch while unfinished requests rebuild their caches by replaying the prompt and the tokens generated so
+far.
+
+With greedy decoding the pipeline produced \emph{exactly} the same token IDs as single-process
+inference in every test and every benchmark run, including 30 runs in which Worker A or Worker B was
+killed with \code{SIGKILL} in the middle of a sentence. No token was ever delivered twice. On one 4-core
+laptop the pipeline adds about 4.5\,ms per token over the same split run in one process (41.1\,ms vs
+36.6\,ms), a decode step moves exactly 3{,}072 bytes between the workers, throughput saturates at
+about 27 tokens/s from four clients on, and a crash costs the client a pause of about 5.4\,s, of which
+77\% is reloading the model weights. Under a sustained overload of 4 requests/s the system rejected
+over half of the requests politely and never crashed, never returned a wrong token and never mistook
+overload for a failure.
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------------------------------
+\section{Introduction}
+
+Production language models are too large for one accelerator, so serving systems split them across
+devices. Once a model is split, inference stops being one program and becomes a distributed system: the
+parts exchange tensors over a network, hold state for many users at once, and must keep going when one
+of them fails. This project builds a small, complete version of that situation, on purpose with a model
+small enough to run on a laptop, so that all of the effort goes into the distributed-systems mechanics
+rather than into machine learning.
+
+The assignment asked us to:
+\begin{itemize}
+  \item run pipeline inference for a small language model across two worker processes, splitting its
+        layers and transferring activations over RPC;
+  \item preserve per-request ordering and KV-cache state;
+  \item add bounded request queues, timeouts and (optionally) micro-batching;
+  \item on failure, restart the affected worker and replay the prompt to rebuild state, discarding
+        stale outputs by request and step identifiers;
+  \item compare the output with single-process inference and report token latency, throughput and
+        transferred bytes.
+\end{itemize}
+Appendix~\ref{app:compliance} maps each of these requirements to the part of the system that meets it.
+Everything except micro-batching, which the assignment marks as optional, is implemented, tested and
+measured.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A two-stage GPT-2 pipeline over gRPC with our own KV-cache implementation, verified token for
+        token against Hugging Face \code{generate()} (Section~\ref{sec:design}).
+  \item A message protocol with request IDs, step numbers and epochs, and a small set of worker rules
+        that make duplicates, gaps and stale messages harmless (Section~\ref{sec:rules}).
+  \item Backpressure through bounded worker queues, BUSY replies with exponential backoff, and
+        admission control at the coordinator (Section~\ref{sec:backpressure}).
+  \item Crash detection with heartbeats and RPC deadlines, and exact recovery by restart plus replay,
+        fenced by epochs (Section~\ref{sec:recovery}).
+  \item 114 automated tests covering the seven test cases of our proposal (Section~\ref{sec:correctness})
+        and six benchmark experiments whose every number comes from a committed CSV file
+        (Section~\ref{sec:performance}).
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Background}
+\label{sec:background}
+
+\paragraph{Prefill and decode.} A language model generates text one token at a time. The first
+forward pass (\emph{prefill}) processes the whole prompt and produces the first new token. Every later
+pass (\emph{decode}) processes only the single newest token. Step $n+1$ needs the token produced by step
+$n$, so one request can never keep two pipeline stages busy at the same time; overlap only comes from
+having several requests in flight.
+
+\paragraph{KV cache.} Each attention layer stores the keys and values of every token it has already
+seen, so a decode step computes attention for one new token instead of the whole sequence. The cache is
+the \emph{state} of our distributed system: it is split across the two workers (each holds the cache for
+its own layers), it is per request, it must grow strictly in order, and it is lost when a worker
+crashes.
+
+\paragraph{Positions.} The token fed at decode step $s$ sits at position $|\text{prompt}| + s - 1$.
+Getting this offset wrong produces fluent but different text, which is why every message carries
+explicit positions and Worker A checks that they continue its cache.
+
+\paragraph{Determinism and replay.} We use greedy decoding (always the highest-scoring token), so the
+same input always gives the same output and runs can be compared by token ID. It also makes recovery
+exact: running \emph{prompt + tokens generated so far} through the model as one prefill rebuilds the
+lost cache, and the token it produces is precisely the next one the client has not yet seen.
+
+% ---------------------------------------------------------------------------------------------------
+\section{System design}
+\label{sec:design}
+
+\subsection{Architecture}
+
+Figure~\ref{fig:arch} shows the four kinds of process. The \textbf{coordinator} is the control logic:
+it assigns request IDs, runs the token loop for every request, sends heartbeats, detects failures and
+drives recovery, but never touches model weights. \textbf{Worker A} holds the token and position
+embeddings and blocks 0--5. \textbf{Worker B} holds blocks 6--11, the final layer norm and the LM head,
+and picks the next token. A \textbf{supervisor} inside the launcher starts, kills and restarts the worker
+processes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=3pt, minimum height=1.25cm, align=center, fill=white, thick},
+    flow/.style={-{Stealth[length=2.2mm]}, thick},
+    ctrl/.style={-{Stealth[length=2mm]}, dashed, black!55},
+    lbl/.style={font=\scriptsize, align=center, inner sep=1.5pt}]
+  % One row: client -> coordinator -> Worker A -> Worker B; requests on the upper arrow, replies below.
+  \node[box, minimum width=1.9cm] (client) {Client(s)};
+  \node[box, minimum width=2.9cm, right=1.3cm of client, fill=accent!8] (coord)
+       {\textbf{Coordinator}\\[-1pt]\scriptsize request loop, retries,\\[-2pt]\scriptsize heartbeats, recovery};
+  \node[box, minimum width=3.0cm, right=1.5cm of coord] (A)
+       {\textbf{Worker A}\\[-1pt]\scriptsize embeddings + blocks 0--5\\[-2pt]\scriptsize KV cache (6 layers)};
+  \node[box, minimum width=3.0cm, right=1.5cm of A] (B)
+       {\textbf{Worker B}\\[-1pt]\scriptsize blocks 6--11 + LM head\\[-2pt]\scriptsize KV cache (6 layers)};
+  \node[box, minimum width=3.0cm, minimum height=0.9cm, below=1.2cm of $(A)!0.5!(B)$, fill=softgray] (sup)
+       {Supervisor\\[-1pt]\scriptsize start / kill / restart workers};
+
+  \draw[flow] ([yshift=5pt]client.east) -- node[lbl, above]{prompt} ([yshift=5pt]coord.west);
+  \draw[flow] ([yshift=-5pt]coord.west) -- node[lbl, below]{tokens} ([yshift=-5pt]client.east);
+  \draw[flow] ([yshift=5pt]coord.east) -- node[lbl, above]{token IDs,\\step, epoch} ([yshift=5pt]A.west);
+  \draw[flow] ([yshift=-5pt]A.west) -- node[lbl, below]{next\\token} ([yshift=-5pt]coord.east);
+  \draw[flow] ([yshift=5pt]A.east) -- node[lbl, above]{activations\\$T{\times}768$ floats} ([yshift=5pt]B.west);
+  \draw[flow] ([yshift=-5pt]B.west) -- node[lbl, below]{next\\token} ([yshift=-5pt]A.east);
+
+  % Control traffic
+  \draw[ctrl] (coord.north) -- ++(0,0.55) -| node[lbl, pos=0.25, above]{heartbeats, release (to both workers)} (B.north);
+  \draw[ctrl] (coord.north) ++(0,0.55) -| (A.north);
+  \draw[ctrl] (coord.south) |- node[lbl, pos=0.75, below]{restart failed worker} (sup.west);
+  \draw[ctrl] (sup.north) -- ++(0,0.35) -| ([xshift=-6pt]A.south);
+  \draw[ctrl] (sup.north) ++(0,0.35) -| ([xshift=6pt]B.south);
+\end{tikzpicture}
+\caption{Processes and data path. Solid arrows carry the data of one step; dashed arrows are control
+traffic. Activations travel only between the two workers.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Data path of one step.} The coordinator sends the step to Worker A; A computes its blocks and
+sends the hidden states straight to Worker B; B computes the rest, picks the next token and replies to
+A, which replies to the coordinator. The alternative, where the coordinator relays activations between
+the workers, would double the activation traffic, so we rejected it. Activations of a prefill are
+$T \times 768$ float32 values for a $T$-token prompt; a decode step sends one row of 768 values
+(3{,}072 bytes).
+
+\subsection{Splitting the model and owning the KV cache}
+
+We wrote our own GPT-2 forward pass (\code{src/model\_core.py}) that reuses the pretrained Hugging Face
+weights but keeps the KV cache as plain tensors in our own objects. Each block is
+\code{ln\_1 $\rightarrow$ attention $\rightarrow$ residual $\rightarrow$ ln\_2 $\rightarrow$ MLP
+$\rightarrow$ residual}; attention concatenates the new keys and values onto the cache, and the LM head
+reuses the token-embedding matrix. Owning the cache lets a worker run any contiguous range of blocks,
+keep one cache per request, discard a cache on release and rebuild it on replay, without depending on
+the library's internal cache format (which changed between recent \code{transformers} releases).
+
+\code{src/stages.py} wraps this into \code{Stage1} (Worker A) and \code{Stage2} (Worker B). The split
+point is configurable; Section~\ref{sec:split} measures four of them.
+
+\subsection{Message format}
+\label{sec:proto}
+
+All messages are Protocol Buffers (\code{proto/pipeline.proto}). The core worker message is:
+
+\begin{lstlisting}[style=proto]
+enum Kind   { PREFILL = 0; DECODE = 1; REPLAY = 2; }
+enum Status { OK = 0; BUSY = 1; OUT_OF_ORDER = 2; STALE_EPOCH = 3;
+              DUPLICATE = 4; UNAVAILABLE = 5; ERROR = 6; }
+
+message StageRequest {
+  string request_id = 1;
+  int32  step       = 2;   // 0 = prefill, 1.. = decode; for REPLAY, the step it produces
+  int64  epoch      = 3;   // pipeline incarnation, +1 on every recovery
+  Kind   kind       = 4;
+  repeated int32 token_ids = 5;   // to Worker A
+  repeated int32 positions = 6;   // to Worker A
+  Tensor hidden     = 7;   // A -> B: raw bytes + shape + dtype
+}
+service Stage { rpc Forward(StageRequest) returns (StageReply);
+                rpc Release(ReleaseRequest) returns (ReleaseReply);
+                rpc Heartbeat(HeartbeatRequest) returns (HeartbeatReply); }
+\end{lstlisting}
+
+A \code{StageReply} carries the status, the next token (if any), the replying worker's epoch, the step
+the worker expects next, which worker decided the status, and measurements (bytes sent A$\to$B and
+compute time on each stage). Clients use a server-streaming \code{Generate} call; two further
+coordinator calls, \code{InjectCrash} and \code{Status}, exist for tests, benchmarks and the demo.
+Tensors are sent as raw C-order bytes with their shape and dtype, so float32 survives the round trip
+bit for bit; an optional float16 mode halves the bytes.
+
+\subsection{Inside a worker}
+
+Each worker runs three kinds of thread:
+\begin{itemize}
+  \item \textbf{gRPC handler threads} reject stale epochs immediately, put the job on a bounded queue
+        and wait for its result. If the queue is full they reply \code{BUSY} at once.
+  \item \textbf{One compute thread} takes jobs in arrival order, applies the step rules below and runs
+        the layers. It is the only code that changes KV caches, so a request's cache can never be
+        modified by two messages at once, without any per-request locking in the hot path.
+  \item \textbf{A janitor thread} drops the cache of any request nobody has touched for 60\,s, so
+        abandoned clients cannot leak memory.
+\end{itemize}
+Worker A forwards to Worker B from the \emph{handler} thread, after its own compute is done. A's compute
+thread is therefore free to start another request's step while B is still working on the previous one;
+this is where pipelining between the two stages comes from. A also stores the hidden states it produced
+for each request's latest step, so if the call to B fails or B is busy, a retry of that step is
+re-sent to B without being recomputed.
+
+\subsection{Ordering, duplicates and stale messages}
+\label{sec:rules}
+
+For each request a worker remembers the epoch its cache was built in, the next step it expects, the
+last step it computed and that step's output. Table~\ref{tab:rules} lists the rules the compute thread
+applies to every message, in order.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} X l}
+\toprule
+\textbf{Incoming message} & \textbf{Worker action} & \textbf{Reply} \\
+\midrule
+epoch older than the worker's & discard (sent before a recovery) & \code{STALE\_EPOCH} \\
+epoch newer than the worker's & adopt the new epoch, then continue & -- \\
+\code{DECODE} with no cache, or a cache from an older epoch & nothing to extend: ask for a replay & \code{OUT\_OF\_ORDER} (expect 0) \\
+\code{PREFILL} / \code{REPLAY} & reset the request's cache, run the whole sequence & \code{OK} \\
+step = expected step & compute, extend the cache, store the output & \code{OK} \\
+step = last computed step & repeat: return the stored output, cache untouched & \code{DUPLICATE} + token \\
+step older than that & old repeat: discard & \code{DUPLICATE}, no token \\
+step ahead of the expected step & gap: report which step is wanted & \code{OUT\_OF\_ORDER} \\
+\bottomrule
+\end{tabularx}
+\caption{Worker rules per request. Because a repeat of the latest step is answered from storage, every
+retry the coordinator makes is idempotent.}
+\label{tab:rules}
+\end{table}
+
+The coordinator applies the matching rule on its side (Table~\ref{tab:coord}): it yields step $s$ to the
+client only after a reply that carries a token \emph{for step $s$}, then moves on to $s+1$, so each token
+is delivered exactly once however many times a step was retried. gRPC's own transparent retries are
+disabled on every channel, because a hidden retry would bypass these rules.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} X}
+\toprule
+\textbf{Reply to step $s$} & \textbf{Coordinator action} \\
+\midrule
+\code{OK} or \code{DUPLICATE} with a token for step $s$ & deliver it to the client (once) and move to step $s+1$ \\
+\code{BUSY} & exponential backoff (10\,ms doubling to 640\,ms), retry the same step \\
+RPC error, or \code{UNAVAILABLE} (A cannot reach B) & check both workers' health at once (Section~\ref{sec:recovery}); recover if one is dead, otherwise back off and retry \\
+\code{OUT\_OF\_ORDER} from A, expecting step $e$ with $0<e<s$ & A's cache is valid but behind: resend only steps $e..s-1$ using tokens the client already has (they are checked, never delivered again), then retry $s$ \\
+any other \code{OUT\_OF\_ORDER}, or \code{DUPLICATE} without a token & caches cannot be made consistent cheaply: \code{REPLAY} the request \\
+\code{STALE\_EPOCH} & adopt the worker's epoch if it is newer, then \code{REPLAY} \\
+\code{ERROR} & fail the request \\
+\bottomrule
+\end{tabularx}
+\caption{Coordinator reaction to each reply.}
+\label{tab:coord}
+\end{table}
+
+\subsection{Backpressure and admission control}
+\label{sec:backpressure}
+
+Load is limited in two places. Each worker's input queue holds at most 8 jobs (configurable); when it is
+full the worker replies \code{BUSY} immediately instead of buffering without bound, and the coordinator
+backs off and retries, which is safe because of the rules above. In front of everything, the coordinator
+admits at most 16 requests at a time (\code{max\_in\_flight}); a new request beyond that gets
+\code{RESOURCE\_EXHAUSTED} (``server busy, try again later'') instead of joining an ever-growing backlog.
+Every RPC has a deadline: 2\,s for a decode step and 10\,s for a prefill or replay.
+
+\subsection{Failure detection and recovery}
+\label{sec:recovery}
+
+\paragraph{Detection.} The coordinator sends a heartbeat to each worker every 0.5\,s; three missed
+heartbeats in a row declare that worker failed. A failed step also triggers an immediate check: the
+coordinator heartbeats both workers (two rounds, 0.5\,s timeout each) and declares failed only a worker
+that does not answer. A worker that is merely slow because it is overloaded still answers heartbeats,
+which are served outside the job queue, so overload is not mistaken for a crash; across every overload
+run in Section~\ref{sec:e6} there were zero false recoveries.
+
+\paragraph{Recovery procedure.}
+\begin{enumerate}
+  \item \textbf{Fence.} The coordinator pauses: no request sends a new step until recovery finishes.
+  \item \textbf{Restart.} The supervisor makes sure the old process is dead (crash-stop) and starts a
+        fresh one for the failed stage with epoch $e+1$; it loads the weights from local disk. The
+        coordinator waits until the new worker answers heartbeats and its own connection to the worker is
+        ready.
+  \item \textbf{New epoch.} The coordinator moves to epoch $e+1$ and resumes. Every later message carries
+        it. The surviving worker adopts the new epoch the first time it sees it.
+  \item \textbf{Replay.} Each unfinished request notices that the epoch changed (or receives
+        \code{OUT\_OF\_ORDER} because a worker has no valid cache) and sends one \code{REPLAY} carrying
+        prompt + all tokens generated so far, at positions $0..L-1$. Both workers reset that request's cache
+        and rebuild it in one pass. Worker B's answer is the next token the client has not seen.
+  \item \textbf{Discard stale traffic.} Any message still in flight from before the crash carries the old
+        epoch and is rejected with \code{STALE\_EPOCH}; a step that was in flight when the crash happened
+        is never counted as delivered, because no token came back for it.
+\end{enumerate}
+
+Figure~\ref{fig:timeline} shows the resulting timeline with the average times we measured.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, x=2.55cm]
+  \fill[accent!70]  (0,0) rectangle (1.134,0.55);
+  \fill[orange!80]  (1.134,0) rectangle (5.299,0.55);
+  \fill[green!55!black!70] (5.299,0) rectangle (5.40,0.55);
+  \node[white, font=\scriptsize\bfseries] at (0.567,0.275) {detect};
+  \node[white, font=\scriptsize\bfseries] at (3.2,0.275) {restart: new process, load weights};
+  \draw[thick] (0,0) -- (5.75,0);
+  \foreach \x/\t in {0/0, 1/1, 2/2, 3/3, 4/4, 5/5} {\draw (\x,0) -- (\x,-0.1) node[below, font=\scriptsize] {\t\,s};}
+  \draw[-{Stealth}, thick] (0,1.6) node[above, align=center, font=\scriptsize]{\code{SIGKILL}\\worker} -- (0,0.6);
+  \draw[-{Stealth}, thick] (1.134,1.6) node[above, align=center, font=\scriptsize]{declared failed,\\pipeline paused} -- (1.134,0.6);
+  \draw[-{Stealth}, thick] (5.299,1.6) node[above, align=center, font=\scriptsize]{worker ready,\\epoch $e{+}1$, replay} -- (5.299,0.6);
+  \draw[-{Stealth}, thick] (5.42,-0.85) node[below, align=center, font=\scriptsize]{next token\\reaches client (5.4\,s)} -- (5.42,-0.05);
+  \node[font=\scriptsize, align=left, anchor=west] at (0,-0.95) {mean over 30 kills: detect 1.13\,s, restart 4.17\,s, replay 0.10\,s};
+\end{tikzpicture}
+\caption{Recovery timeline. Replay (green, about 0.1\,s) is small; the pause is dominated by starting a
+new process and loading the weights.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Failure model and assumptions}
+
+Workers fail by crashing (crash-stop): a failed process stops and never sends wrong data. A restarted
+worker is a new incarnation with an empty cache. The coordinator is assumed reliable; it is not
+replicated (Section~\ref{sec:limits}). Messages may be delayed, duplicated or arrive after a recovery,
+and the rules above handle all three. Network partitions between machines were not studied, since all
+runs used one machine.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Implementation}
+\label{sec:impl}
+
+The system is written in Python with PyTorch (CPU build) and Hugging Face \code{transformers} for the
+GPT-2 weights, \code{grpcio} for RPC, \code{pytest} for tests and \code{pandas}/\code{matplotlib} for
+the analysis. All library versions are pinned in \code{requirements.txt}. Workers use synchronous gRPC
+servers with a thread pool; the coordinator uses \code{grpc.aio} and runs every client request as its own
+\code{asyncio} task.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Path} & \textbf{Role} & \textbf{Lines} \\
+\midrule
+\code{src/model\_core.py}    & GPT-2 forward pass with our own KV cache; single-process reference model & 151 \\
+\code{src/stages.py}         & \code{Stage1} / \code{Stage2}: the two halves of the model & 88 \\
+\code{src/serialization.py}  & tensor $\leftrightarrow$ bytes (float32 exact, optional float16) & 36 \\
+\code{src/worker.py}         & worker server: bounded queue, compute thread, step rules, A$\to$B forwarding & 311 \\
+\code{src/coordinator.py}    & request loop, retries, gap resend, heartbeats, recovery, admission control & 369 \\
+\code{src/launcher.py}       & supervisor (start, kill, restart workers) and one-command start-up & 159 \\
+\code{src/client.py}         & streaming command-line client & 68 \\
+\code{proto/pipeline.proto}  & all messages and services & 144 \\
+\code{tests/}                & 10 test files, 114 tests & 879 \\
+\code{bench/}                & six experiments, shared harness, plotting & 1{,}054 \\
+\bottomrule
+\end{tabularx}
+\caption{Code layout (hand-written code only; generated gRPC code excluded).}
+\end{table}
+
+The whole system starts with one command, and the client streams tokens as they are generated:
+\begin{lstlisting}[style=shell]
+python -m src.launcher                                      # Worker A, Worker B, coordinator
+python -m src.client "The capital of France is" --stats     # stream tokens with per-token timings
+\end{lstlisting}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Correctness evaluation}
+\label{sec:correctness}
+
+The ground truth is 20 prompts of varied length and topic (4 to 28 tokens), each continued for 50
+tokens by our single-process reference model and saved to \code{data/reference\_outputs.json}. Every
+test below compares token IDs with this file exactly; there is no tolerance.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c X X c}
+\toprule
+\textbf{\#} & \textbf{Test (from the proposal)} & \textbf{How it is checked} & \textbf{Result} \\
+\midrule
+1 & 20 prompts $\times$ 50 tokens, single process & our loop equals Hugging Face \code{generate()} for all 20 prompts & pass \\
+2 & Same prompts through the pipeline, one at a time & two real processes over gRPC, 20/20 identical; each step delivered once & pass \\
+3 & 10 prompts concurrently & 10 at once, plus 16 at once with mixed lengths: each identical to its own reference & pass \\
+4 & Kill Worker B at a random step & killed before steps 1, 25, 49; during 5 concurrent requests; at random times & pass \\
+5 & Kill Worker A at a random step & killed before steps 0, 17, 49; at random times; both workers at once & pass \\
+6 & Inject duplicate and old-epoch messages & repeats, old steps, gaps, old and future epochs and a 4-thread duplicate storm, fired at the workers, also while a request is running & pass \\
+7 & Flood beyond queue capacity & 64 requests against queues of 2 and 4 admitted: BUSY retries and rejections, no crash, memory flat after warm-up & pass \\
+\bottomrule
+\end{tabularx}
+\caption{The seven test cases of the proposal and how the test suite checks them.}
+\label{tab:tests}
+\end{table}
+
+Beyond these, the suite checks the in-process split for several split points, serialization round
+trips, cache release after every request, and the gap handling of Table~\ref{tab:coord} (Worker A
+behind $\rightarrow$ only missing steps resent; Worker B behind $\rightarrow$ replay). In total there are
+114 tests; the full suite passes and takes about six minutes.
+
+\paragraph{Replay is exact.} Exact recovery depends on one assumption: that rebuilding the cache with a
+single long prefill gives the same tokens as building it one decode step at a time. Floating-point sums
+in a different order could in principle flip an argmax. We tested this directly before building the
+distributed version: for all 20 prompts we threw both caches away after 0, 1, 10, 25 and 49 generated
+tokens and replayed, for two different split points. All 200 runs matched the reference exactly. The
+same held in every crash test and in all 30 kills of experiment E5.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Performance evaluation}
+\label{sec:performance}
+
+\paragraph{Setup.} All experiments ran on one 4-core laptop, CPU only, with the coordinator and both
+workers on the same machine and talking over the loopback interface. Each worker uses 4 PyTorch threads.
+Every experiment was repeated 5 times; we report the mean and the 95th percentile (p95). Raw rows (one per
+token, per request and per run) are in \code{bench/results/*.csv}, and every graph and table here is
+generated from them by \code{python -m bench.plot}. Time to first token (TTFT) is measured from submit to
+the first token; per-token latency is the time between consecutive tokens of one request.
+
+\subsection{E1: single process vs pipeline}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{e1_latency.png}
+\caption{E1: one request at a time, 20 prompts $\times$ 5 runs $\times$ 50 tokens per configuration.}
+\label{fig:e1}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrc}
+\toprule
+Configuration & TTFT mean & TTFT p95 & per-token mean & per-token p95 & correct \\
+\midrule
+single process          & 49.5 & 65.7 & 38.0 & 45.0 & 100/100 \\
+split, one process      & 47.1 & 59.5 & 36.6 & 41.2 & 100/100 \\
+pipeline (3 processes)  & 53.1 & 71.0 & 41.1 & 46.2 & 100/100 \\
+\bottomrule
+\end{tabular}
+\caption{E1 results in milliseconds.}
+\end{table}
+
+The fair comparison for the cost of distribution is the same split run in one process against the
+pipeline: the pipeline adds about \textbf{4.5\,ms per token} (+12\%) and 6\,ms to the first token. That is
+the price of two gRPC calls per step (coordinator$\to$A and A$\to$B), serialization, and context
+switches between processes. The small gap between ``single process'' and ``split, one process'' is
+noise: they do the same arithmetic. As expected for a model this small, distribution makes a single
+request slower, but only slightly.
+
+\subsection{E2: concurrency and throughput}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{e2_scaling.png}
+\caption{E2: $N$ clients start together, each asks for 50 tokens; 5 runs per level.}
+\label{fig:e2}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+& throughput & \multicolumn{2}{c}{per-token latency (ms)} & \multicolumn{2}{c}{compute per step (ms)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Clients & (tok/s) & mean & p95 & stage A & stage B \\
+\midrule
+1  & 24.3 & 41.0  & 46.8   & 14.9 & 23.5 \\
+2  & 26.8 & 74.0  & 84.3   & 28.4 & 36.1 \\
+4  & 27.2 & 145.8 & 158.2  & 29.5 & 36.2 \\
+8  & 26.9 & 296.4 & 328.3  & 30.3 & 36.7 \\
+16 & 26.0 & 556.0 & 1208.3 & 20.1 & 37.7 \\
+\bottomrule
+\end{tabular}
+\caption{E2 results. All 25 runs produced correct output for every client.}
+\end{table}
+
+Throughput rises by 12\% from one to four clients and then stays flat, while per-token latency grows
+almost linearly with the number of clients: past saturation, extra clients just wait in line. The gain is
+far below the ideal for a two-stage pipeline. With one client a token takes A + B + overhead $\approx$
+41\,ms (24\,tok/s); perfect overlap would be limited only by the slower stage, B at 23.5\,ms, giving about
+43\,tok/s. The stage times explain the gap: with two or more clients, A's compute time per step doubles
+(14.9 $\rightarrow$ 29.5\,ms) and B's rises by half (23.5 $\rightarrow$ 36.2\,ms). Both workers run 4
+threads on the same 4 cores, so when they work at the same time they share the CPU instead of using
+separate hardware. Pipelining overlaps \emph{stages}; it cannot create compute that is not there. On
+two machines (or two GPUs), each stage would keep its own hardware, and throughput should approach the
+bottleneck-stage limit. This is the most important lesson of the benchmarks: model parallelism pays off
+when the stages run on separate devices, not when they time-share one.
+
+\subsection{E4: communication cost}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{e4_bytes.png}
+\caption{E4: bytes sent from Worker A to Worker B, by prompt length and activation precision.}
+\label{fig:e4}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrrc}
+\toprule
+Activations & prompt & prefill bytes & decode bytes/step & prefill (ms) & decode (ms) & tokens match \\
+\midrule
+float32 & 16  & 49{,}152  & 3{,}072 & 56.4  & 40.2 & 5/5 \\
+float32 & 64  & 196{,}608 & 3{,}072 & 127.7 & 41.2 & 5/5 \\
+float32 & 256 & 786{,}432 & 3{,}072 & 392.9 & 46.3 & 5/5 \\
+float16 & 16  & 24{,}576  & 1{,}536 & 52.0  & 39.8 & 5/5 \\
+float16 & 64  & 98{,}304  & 1{,}536 & 131.6 & 40.7 & 5/5 \\
+float16 & 256 & 393{,}216 & 1{,}536 & 397.0 & 45.7 & 5/5 \\
+\bottomrule
+\end{tabular}
+\caption{E4 results. ``Tokens match'' compares with the float32 reference.}
+\end{table}
+
+The measured bytes match the model exactly: a prefill sends $768 \times 4 = 3{,}072$ bytes per prompt
+token, a decode step always sends 3{,}072 bytes, and float16 halves both. A 256-token prompt costs as much
+traffic as 256 decode steps, and a replay after a crash is a prefill of the whole sequence so far, so
+communication is dominated by prefills and replays, not by decoding. Latency tells a second story:
+float16 does not make anything faster here, because on loopback the transfer is negligible next to
+compute (prefill time grows with prompt length because of attention and MLP work, not the network). Halving
+the bytes would matter on a real network; on one machine it does not. In our 5 runs float16 activations
+never changed a token, though they are lossy and could flip a close argmax in general.
+
+\subsection{E5: failure recovery}
+\label{sec:e5}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{e5_recovery.png}
+\caption{E5: Worker A or B killed with \code{SIGKILL} just before step 1, 25 or 49 of a request;
+5 runs each (30 kills).}
+\label{fig:e5}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrc}
+\toprule
+Killed & before step & replayed tokens & detection & restart & replay & client gap & correct \\
+\midrule
+A & 1  & 29 & 1143 & 4341 & 73  & 5573 & 5/5 \\
+A & 25 & 53 & 1122 & 4166 & 108 & 5412 & 5/5 \\
+A & 49 & 77 & 1120 & 4156 & 129 & 5424 & 5/5 \\
+B & 1  & 29 & 1113 & 4051 & 79  & 5258 & 5/5 \\
+B & 25 & 53 & 1153 & 4024 & 104 & 5296 & 5/5 \\
+B & 49 & 77 & 1152 & 4251 & 115 & 5533 & 5/5 \\
+\bottomrule
+\end{tabular}
+\caption{E5 results (means, in ms). ``Client gap'' is the time between the last token before the kill and
+the next one; a normal token takes about 41\,ms.}
+\end{table}
+
+All 30 kills were detected, recovered exactly once, and produced output identical to the reference. The
+client sees a pause of about 5.4\,s, made of:
+\begin{itemize}
+  \item \textbf{Detection, 1.13\,s.} A dead worker is confirmed by two rounds of heartbeats that each wait
+        up to 0.5\,s. An earlier version used fail-fast heartbeats and detected crashes in about
+        0.2\,s, but right after a restart the coordinator's connection was still in gRPC's reconnect
+        back-off, so a heartbeat to the \emph{new, healthy} worker could fail and trigger a second,
+        needless restart. Waiting for the connection fixed this at the cost of about 0.9\,s of
+        detection time, a classic trade-off between detecting failures fast and not suspecting healthy
+        nodes.
+  \item \textbf{Restart, 4.17\,s (77\% of the pause).} Starting a Python process, importing PyTorch and
+        loading the weights.
+  \item \textbf{Replay, 73--129\,ms.} Grows with the number of tokens replayed (29 to 77), as predicted,
+        but stays tiny next to the restart.
+\end{itemize}
+Recovery time therefore barely depends on how late the crash happens at this sequence length; the
+dominant cost is bringing a worker back, which points directly to the main improvement: a hot standby
+worker with the weights already loaded would cut the pause to roughly detection + replay, about 1.2\,s.
+
+\subsection{E6: overload and backpressure}
+\label{sec:e6}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{e6_overload.png}
+\caption{E6: open-loop Poisson arrivals (requests do not wait for earlier ones), 20 tokens each, 15\,s per
+run, worker queue sizes 4, 8 and 16; 5 runs per point.}
+\label{fig:e6}
+\end{figure}
+
+The pipeline serves about 1.1 requests of 20 tokens per second. Below that rate (0.5 and 1 arrivals/s)
+nothing is rejected. Above it, admission control rejects 9--18\% of requests at 2/s and 52--58\% at 4/s,
+while goodput stays at the saturation level of E2 (about 26\,tok/s): the work that is admitted still gets
+done at full speed. Over all 60 runs, 1{,}701 requests were offered, 1{,}127 served and 574 rejected
+with \code{RESOURCE\_EXHAUSTED}; \textbf{zero} failed, \textbf{zero} returned a wrong token, there were
+\textbf{zero} false recoveries, and peak memory growth of either worker stayed under 14\,MB.
+
+The queue size changes \emph{where} the pressure shows up:
+\begin{itemize}
+  \item With \textbf{queue 4}, steps from the 16 admitted requests overflow the worker queues, causing up
+        to 742 BUSY retries per run. Each retry waits an exponential backoff of up to 640\,ms, so p95
+        per-token latency reaches 1.75\,s at 4 arrivals/s.
+  \item With \textbf{queue 16}, BUSY never happens: each admitted request has at most one step in flight,
+        so a queue at least as large as \code{max\_in\_flight} (16) can never overflow. Admission control
+        is then the only limit, and p95 latency stays at 0.62\,s.
+\end{itemize}
+The lesson is that bounded queues and admission control are two layers of the same mechanism. Sizing the
+worker queues to the admission limit gives the lowest tail latency; smaller queues are still safe, but
+the retry traffic they cause adds latency without adding goodput.
+
+\subsection{Bonus: choice of split point}
+\label{sec:split}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{split_point.png}
+\caption{Per-stage compute time per decode step for four split points (25 requests each).}
+\label{fig:split}
+\end{figure}
+
+An even 6/6 split of the blocks is not an even split of the work, because Worker B also runs the LM head,
+a $768 \times 50{,}257$ matrix multiply that costs several blocks' worth of compute. Total compute stays at
+about 37\,ms per step for every split, and so does single-request latency (39.8--40.1\,ms), since one
+request uses the stages one after the other. The split matters for pipelined throughput, which is bounded
+by the slower stage: moving from 6/6 (B is the bottleneck at 22.9\,ms) to 8/4 (18.9 and 18.4\,ms, nearly
+balanced) lowers the bottleneck by 17\%, which would raise the ideal throughput limit from about 44 to
+about 53\,tokens/s on separate hardware. All 100 runs were correct.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Was distribution worth it?} For GPT-2 small on one laptop, no, and we expected that: one
+request is 12\% slower and concurrency gains only 12\%, because both stages compete for the same cores.
+The value of the system is not speed at this scale but that it reproduces, in miniature, what any split
+model must solve, and that every mechanism is shown to work. The results say exactly when splitting pays:
+when the model does not fit on one device, and when stages run on separate hardware so that pipelining can
+overlap them. The bytes sent between stages (3\,KB per decode step) are small enough that two machines
+on an ordinary network would not be limited by bandwidth during decoding; prefills and replays are the
+traffic to plan for.
+
+\paragraph{Lessons learned.}
+\begin{itemize}
+  \item \textbf{Verify the ``exact replay'' assumption first.} The whole recovery design rests on it. We
+        tested it in a single process (200/200) before writing any networking code.
+  \item \textbf{Idempotency must cover the retry you did not plan.} Storing the output of the latest
+        step at both workers turned every kind of retry (after BUSY, after a timeout, after B was
+        unreachable, duplicates injected by tests) into a harmless lookup.
+  \item \textbf{Hidden retries and reconnection logic interact with failure detection.} gRPC's own
+        retries had to be turned off, and its reconnect back-off caused false failure detection until the
+        coordinator learned to wait for the connection (Section~\ref{sec:e5}).
+  \item \textbf{One compute thread per worker is simple and sufficient.} Serialising cache access
+        through a single thread removed a whole class of races and gave a natural place for
+        backpressure.
+  \item \textbf{Measure memory after warm-up.} A worker's memory grows by up to about 320\,MB on its first
+        requests (PyTorch's allocator and math-library buffers) and then stays flat; an early version of
+        the overload test mistook this one-time jump for a leak.
+\end{itemize}
+
+\subsection{Limitations}
+\label{sec:limits}
+\begin{itemize}
+  \item \textbf{The coordinator is a single point of failure.} It is assumed reliable; if it crashes,
+        in-flight requests are lost (the workers' caches expire after 60\,s).
+  \item \textbf{One machine only.} All measurements used loopback, so they include no real network
+        latency or bandwidth limits, and the two stages share CPU cores. The benchmark harness supports
+        an external two-machine run (\code{bench.e1\_baseline --external}), but we did not run it.
+  \item \textbf{No micro-batching (E3).} Each worker computes one request's step at a time.
+  \item \textbf{Slow restart.} Recovery time is dominated by reloading the weights.
+  \item \textbf{Both stages replay.} When only one worker crashes, the survivor's cache is still valid but
+        is rebuilt anyway; this is simple and always consistent, but does extra work.
+  \item \textbf{Crash-stop failures and greedy decoding only.} Workers that return wrong data, network
+        partitions, and sampled (random) decoding are out of scope; sampling would also require replaying
+        the random-number state.
+\end{itemize}
+
+\subsection{Future work}
+\begin{itemize}
+  \item \textbf{Hot standby workers} with weights preloaded, to cut the pause after a crash from about
+        5.4\,s to about 1.2\,s.
+  \item \textbf{Keep the survivor's cache:} if only B crashes, A could resend stored activations instead of
+        recomputing; the plan for this exists and the protocol already supports it.
+  \item \textbf{Micro-batching:} stack ready decode steps from different requests into one forward pass
+        (with padding and attention masks), the standard way to raise utilisation.
+  \item \textbf{Two machines and an 8/4 split}, to measure real network cost and pipelining on separate
+        hardware.
+  \item \textbf{A replicated coordinator} (for example, a request log replicated with Raft) to remove the
+        single point of failure.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Conclusion}
+
+We built a two-stage, fault-tolerant pipeline for GPT-2 that serves concurrent users, pushes back under
+overload, and survives a worker being killed mid-sentence. Request IDs, step numbers and epochs, together
+with a handful of worker rules, make every retry idempotent and every stale message harmless, and replay
+rebuilds lost KV caches exactly. The pipeline matched single-process inference token for token in every
+test and benchmark run, including 30 crash recoveries and more than 1{,}100 requests under overload, and
+never delivered a token twice. The measurements quantify what distribution costs (4.5\,ms per token,
+3\,KB per decode step, about 5.4\,s per crash, mostly weight loading) and show that, on shared hardware,
+pipelining is limited by compute contention rather than by communication.
+
+% ---------------------------------------------------------------------------------------------------
+\appendix
+
+\section{Requirement compliance}
+\label{app:compliance}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{6cm} X}
+\toprule
+\textbf{Requirement (assignment text)} & \textbf{Where it is met} \\
+\midrule
+Pipeline inference for a small supplied model across two worker processes & GPT-2 small; Worker A and Worker B are separate processes (\S\ref{sec:design}) \\
+Split layers between workers & blocks 0--5 / 6--11, split point configurable (\S\ref{sec:split}) \\
+Transfer activations over RPC & gRPC, A sends hidden states directly to B (\S\ref{sec:proto}) \\
+Preserve per-request ordering and KV-cache state & per-request caches and step rules (\S\ref{sec:rules}); Tests 2, 3, 6 \\
+Bounded request queues & worker queues (default 8) with \code{BUSY}; admission control (\S\ref{sec:backpressure}); Test 7, E6 \\
+Timeouts & deadline on every RPC, heartbeat timeouts (\S\ref{sec:backpressure}, \S\ref{sec:recovery}) \\
+Optional micro-batching & not implemented (\S\ref{sec:limits}) \\
+Restart the affected worker and replay the prompt & supervisor restart with epoch$+1$, \code{REPLAY} of prompt + generated tokens (\S\ref{sec:recovery}); Tests 4, 5, E5 \\
+Discard stale outputs by request and step identifiers & request ID + step + epoch rules at workers and coordinator (\S\ref{sec:rules}); Test 6 \\
+Compare output with single-process inference & every test and benchmark compares token IDs exactly (\S\ref{sec:correctness}) \\
+Report token latency & E1, E2 (\S\ref{sec:performance}) \\
+Report throughput & E2, E6 \\
+Report transferred bytes & E4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducing the results}
+
+\begin{lstlisting}[style=shell]
+python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python scripts/download_model.py     # GPT-2 small into models/gpt2 (about 500 MB)
+./.venv/bin/python -m pytest -q                  # 114 tests, about 6 minutes
+./.venv/bin/python -m bench.run_all              # every experiment, 5 repeats (about 45 minutes)
+./.venv/bin/python -m bench.plot                 # graphs and summary.md from the CSV files
+\end{lstlisting}
+
+\section{Team contributions}
+
+Following the commit history of the repository: Mohd Ahmad set up the project (environment, pinned
+versions, test prompts), added gap handling that resends only missing steps at Worker A, fixed false
+recoveries after a restart, and built and ran all benchmarks (Phase 8). Ishaan Giri implemented the
+reference model, the two stages, the gRPC protocol, workers, coordinator, launcher and client, the
+backpressure and recovery mechanisms, and the test suite for Tests 1--7 (Phases 1--6).
+
+\end{document}

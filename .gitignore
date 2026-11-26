@@ -16,3 +16,10 @@ src/*_pb2_grpc.py
 .idea/
 .DS_Store
 logs/
+
+# LaTeX build files (the report PDF is copied to docs/Team4_Final_Report.pdf)
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/*.toc
+docs/report/report.pdf
