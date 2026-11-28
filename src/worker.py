@@ -262,14 +262,22 @@ def _remaining(context, default: float, margin: float = 0.05) -> float:
     return default if left is None else max(0.0, min(left, 3600.0) - margin)
 
 
-def build_stage(stage_name: str, split: int):
+def build_stage(stage_name: str, split: int, device: str | None = None):
     from src.stages import Stage1, Stage2
-    return Stage1(split) if stage_name == "A" else Stage2(split)
+    return Stage1(split, device=device) if stage_name == "A" else Stage2(split, device=device)
+
+
+def _describe(device: torch.device) -> str:
+    if device.type == "cuda":
+        # With CUDA_VISIBLE_DEVICES set by the launcher, cuda:0 is the physical GPU named there.
+        physical = os.environ.get("CUDA_VISIBLE_DEVICES", str(device.index or 0))
+        return f"{device} = physical GPU {physical} ({torch.cuda.get_device_name(device)})"
+    return str(device)
 
 
 def serve(args) -> None:
     torch.set_num_threads(args.threads)
-    stage = build_stage(args.stage, args.split)
+    stage = build_stage(args.stage, args.split, args.device)
     worker = Worker(args.stage, stage, epoch=args.epoch, next_addr=args.next, queue_capacity=args.queue,
                     delay_ms=args.delay_ms, idle_timeout_s=args.idle_timeout,
                     activation_dtype=args.activation_dtype)
@@ -278,8 +286,9 @@ def serve(args) -> None:
     pb_grpc.add_StageServicer_to_server(worker, server)
     server.add_insecure_port(f"{args.host}:{args.port}")
     server.start()
-    log.info("worker %s ready on %s:%d (epoch %d, pid %d, blocks %s)", args.stage, args.host, args.port,
-             args.epoch, os.getpid(), f"0-{args.split - 1}" if args.stage == "A" else f"{args.split}-11")
+    log.info("worker %s ready on %s:%d (epoch %d, pid %d, blocks %s, device %s)", args.stage, args.host,
+             args.port, args.epoch, os.getpid(),
+             f"0-{args.split - 1}" if args.stage == "A" else f"{args.split}-11", _describe(stage.device))
 
     def shutdown(*_):
         server.stop(grace=0.5)
@@ -302,6 +311,8 @@ def main(argv=None) -> None:
     p.add_argument("--threads", type=int, default=config.TORCH_THREADS, help="PyTorch CPU threads")
     p.add_argument("--idle-timeout", type=float, default=config.IDLE_TIMEOUT_S)
     p.add_argument("--activation-dtype", choices=["float32", "float16"], default="float32")
+    p.add_argument("--device", default=config.DEVICE,
+                   help="cpu, cuda or cuda:N (the launcher sets CUDA_VISIBLE_DEVICES, so cuda means its GPU)")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format=f"%(asctime)s [worker {args.stage}] %(message)s")
     serve(args)

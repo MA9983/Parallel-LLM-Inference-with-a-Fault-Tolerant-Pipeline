@@ -23,8 +23,8 @@ def test_manual_loop_matches_hf_generate(hf_model, ref_model, references, i):
     prompt_ids = references[i]["prompt_ids"]
     with torch.no_grad():
         hf_out = hf_model.generate(
-            torch.tensor([prompt_ids]), max_new_tokens=config.MAX_NEW_TOKENS, do_sample=False,
-            eos_token_id=None, pad_token_id=50256,
+            torch.tensor([prompt_ids], device=hf_model.device), max_new_tokens=config.MAX_NEW_TOKENS,
+            do_sample=False, eos_token_id=None, pad_token_id=50256,
         )[0, len(prompt_ids):].tolist()
     ours = ref_model.generate(prompt_ids)
     assert ours == hf_out
@@ -34,7 +34,7 @@ def test_manual_loop_matches_hf_generate(hf_model, ref_model, references, i):
 def test_prefill_logits_match_hf(hf_model, ref_model, references):
     prompt_ids = references[1]["prompt_ids"]
     with torch.no_grad():
-        hf_logits = hf_model(torch.tensor([prompt_ids])).logits[0, -1]
+        hf_logits = hf_model(torch.tensor([prompt_ids], device=hf_model.device)).logits[0, -1]
     ours = ref_model.forward(prompt_ids, KVCache.empty(config.N_LAYERS))
     assert torch.allclose(ours, hf_logits, atol=1e-4)
 

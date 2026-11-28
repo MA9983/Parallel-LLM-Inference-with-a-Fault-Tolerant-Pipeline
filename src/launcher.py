@@ -4,6 +4,7 @@ The Supervisor class starts, kills and restarts worker processes; the coordinato
 crashed worker with a new epoch.
 
 Run:  python -m src.launcher            (then: python -m src.client "The capital of France is")
+Two GPUs (Worker A on GPU 0, Worker B on GPU 1):  python -m src.launcher --device cuda --gpus 0,1
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ LOG_DIR = config.PROJECT_ROOT / "logs"
 class WorkerSpec:
     port: int
     delay_ms: float = 0.0
+    gpu: str = "0"  # GPU index for this worker when device is cuda
 
 
 class Supervisor:
@@ -40,9 +42,11 @@ class Supervisor:
                  port_b: int = config.WORKER_B_PORT, split: int = config.SPLIT_LAYER,
                  queue: int = config.QUEUE_CAPACITY, threads: int = config.TORCH_THREADS,
                  delay_ms_a: float = 0.0, delay_ms_b: float = 0.0, activation_dtype: str = "float32",
-                 idle_timeout: float = config.IDLE_TIMEOUT_S, log_dir=LOG_DIR):
+                 idle_timeout: float = config.IDLE_TIMEOUT_S, log_dir=LOG_DIR,
+                 device: str = config.DEVICE, gpus: tuple[str, str] = (config.GPU_A, config.GPU_B)):
         self.host = host
-        self.specs = {"A": WorkerSpec(port_a, delay_ms_a), "B": WorkerSpec(port_b, delay_ms_b)}
+        self.specs = {"A": WorkerSpec(port_a, delay_ms_a, gpus[0]), "B": WorkerSpec(port_b, delay_ms_b, gpus[1])}
+        self.device = device
         self.split, self.queue, self.threads = split, queue, threads
         self.activation_dtype, self.idle_timeout = activation_dtype, idle_timeout
         self.log_dir = log_dir
@@ -64,12 +68,20 @@ class Supervisor:
                "--idle-timeout", str(self.idle_timeout)]
         if stage == "A":
             cmd += ["--next", self.addr("B")]
+        env = os.environ.copy()
+        if self.device.startswith("cuda"):
+            # Each worker sees only its own GPU, as "cuda:0". A restarted worker gets the same GPU back.
+            env["CUDA_VISIBLE_DEVICES"] = spec.gpu
+            cmd += ["--device", "cuda"]
+        else:
+            cmd += ["--device", self.device]
         self.log_dir.mkdir(exist_ok=True)
         logfile = open(self.log_dir / f"worker_{stage}_{spec.port}.log", "a")
         self.procs[stage] = subprocess.Popen(cmd, cwd=config.PROJECT_ROOT, stdout=logfile,
-                                             stderr=subprocess.STDOUT)
+                                             stderr=subprocess.STDOUT, env=env)
         logfile.close()  # the child keeps its own handle
-        log.info("started worker %s (pid %d, epoch %d)", stage, self.procs[stage].pid, epoch)
+        where = f"GPU {spec.gpu}" if self.device.startswith("cuda") else self.device
+        log.info("started worker %s (pid %d, epoch %d, %s)", stage, self.procs[stage].pid, epoch, where)
 
     def wait_ready(self, stage: str, epoch: int, timeout: float = config.WORKER_START_TIMEOUT_S) -> None:
         """Block until the worker answers a heartbeat with the expected epoch."""
@@ -140,13 +152,17 @@ def main(argv=None) -> None:
     p.add_argument("--delay-ms-b", type=float, default=0.0, help="slow down Worker B (backpressure tests)")
     p.add_argument("--activation-dtype", choices=["float32", "float16"], default="float32")
     p.add_argument("--idle-timeout", type=float, default=config.IDLE_TIMEOUT_S)
+    p.add_argument("--device", default=config.DEVICE, help="cpu or cuda (env PIPELINE_DEVICE)")
+    p.add_argument("--gpus", default=f"{config.GPU_A},{config.GPU_B}",
+                   help="GPU for Worker A,Worker B when --device cuda, e.g. 0,1 (env PIPELINE_GPUS)")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
 
     from src.coordinator import serve
 
     sup = Supervisor(args.host, args.port_a, args.port_b, args.split, args.queue, args.threads,
-                     args.delay_ms_a, args.delay_ms_b, args.activation_dtype, args.idle_timeout)
+                     args.delay_ms_a, args.delay_ms_b, args.activation_dtype, args.idle_timeout,
+                     device=args.device, gpus=tuple((args.gpus.split(",") * 2)[:2]))
     try:
         sup.start_all(epoch=1)
         asyncio.run(serve(f"{args.host}:{args.port}", sup.addr("A"), sup.addr("B"), supervisor=sup,

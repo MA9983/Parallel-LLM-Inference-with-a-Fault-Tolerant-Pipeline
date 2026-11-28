@@ -47,10 +47,10 @@ class KVCache:
         return sum(c.k.numel() * c.k.element_size() * 2 for c in self.layers if c.k is not None)
 
 
-def load_hf_model(model_dir=config.MODEL_DIR) -> GPT2LMHeadModel:
-    """Load GPT-2 from local disk in eval mode, float32, with gradients off."""
+def load_hf_model(model_dir=config.MODEL_DIR, device: str | None = None) -> GPT2LMHeadModel:
+    """Load GPT-2 from local disk in eval mode, float32, with gradients off, on `device` (default config.DEVICE)."""
     model = GPT2LMHeadModel.from_pretrained(model_dir, local_files_only=True)
-    model = model.eval().float()
+    model = model.eval().float().to(device or config.DEVICE)
     for p in model.parameters():
         p.requires_grad_(False)
     return model
@@ -116,9 +116,9 @@ def lm_logits(ln_f, wte: torch.nn.Embedding, h: torch.Tensor) -> torch.Tensor:
     return F.linear(ln_f(h), wte.weight)
 
 
-def positions_for(start: int, length: int) -> torch.Tensor:
+def positions_for(start: int, length: int, device=None) -> torch.Tensor:
     """Position IDs [1, length] for tokens that follow `start` already-cached tokens."""
-    return torch.arange(start, start + length, dtype=torch.long).unsqueeze(0)
+    return torch.arange(start, start + length, dtype=torch.long, device=device).unsqueeze(0)
 
 
 class ReferenceModel:
@@ -129,12 +129,13 @@ class ReferenceModel:
         self.wte, self.wpe = m.transformer.wte, m.transformer.wpe
         self.blocks = list(m.transformer.h)
         self.ln_f = m.transformer.ln_f
+        self.device = self.wte.weight.device  # runs wherever the weights are
 
     @torch.no_grad()
     def forward(self, token_ids: list[int], cache: KVCache) -> torch.Tensor:
         """Run new tokens through all 12 layers on top of `cache`; returns logits of the last token."""
-        ids = torch.tensor([token_ids], dtype=torch.long)
-        h = embed(self.wte, self.wpe, ids, positions_for(cache.length, len(token_ids)))
+        ids = torch.tensor([token_ids], dtype=torch.long, device=self.device)
+        h = embed(self.wte, self.wpe, ids, positions_for(cache.length, len(token_ids), self.device))
         h = run_blocks(self.blocks, h, cache)
         return lm_logits(self.ln_f, self.wte, h[:, -1:, :])[0, -1]
 

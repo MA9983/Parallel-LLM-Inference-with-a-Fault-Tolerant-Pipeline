@@ -1,0 +1,151 @@
+[{"stream_name":"stderr","time":1.235201096,"data":"/kaggle/src/script.py:5: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.235267299,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)), mode=\"r:gz\").extractall(PROJECT)\n"}
+,{"stream_name":"stdout","time":1.454507304,"data":"python 3.13.16\n"}
+,{"stream_name":"stdout","time":1.454534186,"data":"cpu cores 4\n"}
+,{"stream_name":"stdout","time":1.454545066,"data":"ram 31.3 GB\n"}
+,{"stream_name":"stdout","time":1.454548574,"data":"index, name, memory.total [MiB], driver_version\n"}
+,{"stream_name":"stdout","time":1.4545516059999999,"data":"0, Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.454554151,"data":"1, Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.454556791,"data":"\n"}
+,{"stream_name":"stdout","time":1.454559266,"data":"Architecture:                            x86_64\n"}
+,{"stream_name":"stdout","time":1.454561894,"data":"CPU op-mode(s):                          32-bit, 64-bit\n"}
+,{"stream_name":"stdout","time":1.45456454,"data":"Address sizes:                           46 bits physical, 48 bits virtual\n"}
+,{"stream_name":"stdout","time":1.454567262,"data":"Byte Order:                              Little Endian\n"}
+,{"stream_name":"stdout","time":1.45456998,"data":"CPU(s):                                  4\n"}
+,{"stream_name":"stdout","time":1.454572613,"data":"On-line CPU(s) list:                     0-3\n"}
+,{"stream_name":"stdout","time":1.454575156,"data":"Vendor ID:                               GenuineIntel\n"}
+,{"stream_name":"stdout","time":1.45457775,"data":"Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\n"}
+,{"stream_name":"stdout","time":1.454580381,"data":"CPU family:                              6\n"}
+,{"stream_name":"stdout","time":1.45458296,"data":"Model:                                   85\n"}
+,{"stream_name":"stdout","time":1.454585478,"data":"Thread(s) per core:                      2\n"}
+,{"stream_name":"stdout","time":1.454588006,"data":"Core(s) per socket:                      2\n"}
+,{"stream_name":"stdout","time":1.454590553,"data":"Socket(s):                               1\n"}
+,{"stream_name":"stdout","time":1.454593126,"data":"Stepping:                                3\n"}
+,{"stream_name":"stdout","time":1.45459564,"data":"BogoMIPS:                                4000.28\n"}
+,{"stream_name":"stdout","time":1.454598986,"data":"Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm mpx avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat md_clear arch_capabilities\n"}
+,{"stream_name":"stdout","time":1.454603645,"data":"Hypervisor vendor:                       KVM\n"}
+,{"stream_name":"stdout","time":1.454606195,"data":"Virtualization type:                     full\n"}
+,{"stream_name":"stdout","time":1.454608763,"data":"L1d cache:                               64 KiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.454624097,"data":"L1i cache:                               64 KiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.454626557,"data":"L2 cache:                                2 MiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.454638076,"data":"L3 cache:                                38.5 MiB (1 instance)\n"}
+,{"stream_name":"stdout","time":1.45464066,"data":"NUMA node(s):                            1\n"}
+,{"stream_name":"stdout","time":1.454643061,"data":"NUMA node0 CPU(s):                       0-3\n"}
+,{"stream_name":"stdout","time":1.4546454340000001,"data":"Vulnerability Gather data sampling:      Not affected\n"}
+,{"stream_name":"stdout","time":1.454648599,"data":"Vulnerability Ghostwrite:                Not affected\n"}
+,{"stream_name":"stdout","time":1.454651153,"data":"Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\n"}
+,{"stream_name":"stdout","time":1.454653596,"data":"Vulnerability Itlb multihit:             Not affected\n"}
+,{"stream_name":"stdout","time":1.454656295,"data":"Vulnerability L1tf:                      Mitigation; PTE Inversion\n"}
+,{"stream_name":"stdout","time":1.454658754,"data":"Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.454661198,"data":"Vulnerability Meltdown:                  Mitigation; PTI\n"}
+,{"stream_name":"stdout","time":1.4546636099999999,"data":"Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.454666121,"data":"Vulnerability Old microcode:             Not affected\n"}
+,{"stream_name":"stdout","time":1.454668513,"data":"Vulnerability Reg file data sampling:    Not affected\n"}
+,{"stream_name":"stdout","time":1.454670871,"data":"Vulnerability Retbleed:                  Mitigation; IBRS\n"}
+,{"stream_name":"stdout","time":1.4546732470000001,"data":"Vulnerability Spec rstack overflow:      Not affected\n"}
+,{"stream_name":"stdout","time":1.454675646,"data":"Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\n"}
+,{"stream_name":"stdout","time":1.454678121,"data":"Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\n"}
+,{"stream_name":"stdout","time":1.454680671,"data":"Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\n"}
+,{"stream_name":"stdout","time":1.454683329,"data":"Vulnerability Srbds:                     Not affected\n"}
+,{"stream_name":"stdout","time":1.454685709,"data":"Vulnerability Tsa:                       Not affected\n"}
+,{"stream_name":"stdout","time":1.454688125,"data":"Vulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.454690571,"data":"Vulnerability Vmscape:                   Not affected\n"}
+,{"stream_name":"stdout","time":1.454693048,"data":"\n"}
+,{"stream_name":"stdout","time":1.454695319,"data":"\n"}
+,{"stream_name":"stdout","time":1.454697648,"data":"===== install: /usr/bin/python3 -m pip install -q grpcio==1.84.1 grpcio-tools==1.84.1 protobuf==7.36.2 transformers==5.20.2 tokenizers==0.23.3 huggingface_hub==2.3.0 safetensors==0.8.0 pytest==9.1.1 psutil==7.2.2\n"}
+,{"stream_name":"stdout","time":27.140021064,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":27.140061677,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.3.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":27.140068247,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.3.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":27.140083422,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":27.409053803,"data":"===== install: exit 0 after 26 s\n"}
+,{"stream_name":"stdout","time":27.409365256,"data":"\n"}
+,{"stream_name":"stdout","time":27.409395078,"data":"===== versions: /usr/bin/python3 -c import torch, transformers, grpc; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'gpus', torch.cuda.device_count()); print('transformers', transformers.__version__, 'grpcio', grpc.__version__)\n"}
+,{"stream_name":"stdout","time":39.760471764,"data":"torch 2.11.0+cu130 cuda 13.0 gpus 2\n"}
+,{"stream_name":"stdout","time":39.760513216,"data":"transformers 5.20.2 grpcio 1.84.1\n"}
+,{"stream_name":"stdout","time":42.439088675,"data":"===== versions: exit 0 after 15 s\n"}
+,{"stream_name":"stdout","time":42.439482203,"data":"\n"}
+,{"stream_name":"stdout","time":42.439496226,"data":"===== download_model: /usr/bin/python3 scripts/download_model.py\n"}
+,{"stream_name":"stdout","time":58.821164101,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":63.186214492,"data":"Downloading GPT-2 small (about 500 MB)...\n"}
+,{"stream_name":"stdout","time":63.186382514,"data":"\n"}
+,{"stream_name":"stdout","time":63.244691917,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":63.244734287,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2547.25it/s]\n"}
+,{"stream_name":"stdout","time":65.103561559,"data":"\n"}
+,{"stream_name":"stdout","time":65.415305219,"data":"Writing model shards:   0%|          | 0/1 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":65.415356427,"data":"Writing model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  3.21it/s]\n"}
+,{"stream_name":"stdout","time":65.415404332,"data":"Writing model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  3.21it/s]\n"}
+,{"stream_name":"stdout","time":65.464009614,"data":"Saved to /tmp/project/models/gpt2 (124.4M parameters)\n"}
+,{"stream_name":"stdout","time":66.622043651,"data":"===== download_model: exit 0 after 24 s\n"}
+,{"stream_name":"stdout","time":66.622783096,"data":"\n"}
+,{"stream_name":"stdout","time":66.622799117,"data":"===== make_reference_gpu: /usr/bin/python3 scripts/make_reference.py\n"}
+,{"stream_name":"stdout","time":74.834925473,"data":"\n"}
+,{"stream_name":"stdout","time":74.89120036,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":74.891228336,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2631.60it/s]\n"}
+,{"stream_name":"stdout","time":84.818118687,"data":"[ 1/20] 'The quick brown fox' -\u003e 'es are a great way to get a little bit of a kick o'\n"}
+,{"stream_name":"stdout","time":84.818157625,"data":"[ 2/20] 'Once upon a time, in a small village by ' -\u003e ' a man named Tzal, who had been a member of the ro'\n"}
+,{"stream_name":"stdout","time":84.818162569,"data":"[ 3/20] 'The capital of France is' -\u003e ' the capital of the French Republic, and the capit'\n"}
+,{"stream_name":"stdout","time":84.818165835,"data":"[ 4/20] 'In distributed systems, a consensus algo' -\u003e ' determine the best way to distribute the data.\\n\\nT'\n"}
+,{"stream_name":"stdout","time":84.818169765,"data":"[ 5/20] 'def fibonacci(n):' -\u003e '\\n\\nreturn n\\n\\ndef fibonacci(n):\\n\\nreturn n\\n\\ndef fibon'\n"}
+,{"stream_name":"stdout","time":84.818185134,"data":"[ 6/20] 'The weather today is' -\u003e \" very good, and we're going to be able to get some\"\n"}
+,{"stream_name":"stdout","time":84.818188059,"data":"[ 7/20] 'Scientists have recently discovered a ne' -\u003e \" bacteria that can grow in the soil of the Earth's\"\n"}
+,{"stream_name":"stdout","time":84.818190943,"data":"[ 8/20] 'The most important lesson I learned in c' -\u003e \" that you have to be a good student. I think that'\"\n"}
+,{"stream_name":"stdout","time":84.818193576,"data":"[ 9/20] 'To make a cup of tea, first' -\u003e ' you need to make a cup of tea.\\n\\nYou can make a cu'\n"}
+,{"stream_name":"stdout","time":84.818199359,"data":"[10/20] 'Artificial intelligence will change the ' -\u003e ' it will be able to do so much more than just do w'\n"}
+,{"stream_name":"stdout","time":84.818202031,"data":"[11/20] 'The history of the Roman Empire begins w' -\u003e ' the fall of the Roman Empire. The Roman Empire wa'\n"}
+,{"stream_name":"stdout","time":84.818204936,"data":"[12/20] 'My favourite book is' -\u003e \" The Great Gatsby by John Updike. It's a great rea\"\n"}
+,{"stream_name":"stdout","time":84.81820759,"data":"[13/20] 'When the server crashed at midnight, the' -\u003e ' were able to get the server back online.\\n\\n\"We wer'\n"}
+,{"stream_name":"stdout","time":84.818210233,"data":"[14/20] 'A computer network is a set of computers' -\u003e ' are connected to a computer network. The computer'\n"}
+,{"stream_name":"stdout","time":84.818212721,"data":"[15/20] 'The football match ended with a score of' -\u003e ' 1-0.\\n\\nThe match was played at the Stade de France'\n"}
+,{"stream_name":"stdout","time":84.818215387,"data":"[16/20] 'In 1969, astronauts landed on the Moon. ' -\u003e ' was the first time that a human had landed on the'\n"}
+,{"stream_name":"stdout","time":84.818217863,"data":"[17/20] 'The recipe calls for two cups of flour, ' -\u003e ' one cup of water.\\n\\nThe recipe calls for two cups '\n"}
+,{"stream_name":"stdout","time":84.818220448,"data":"[18/20] 'Machine learning models are trained on l' -\u003e ' predict future outcomes.\\n\\nThe model is then train'\n"}
+,{"stream_name":"stdout","time":84.818223137,"data":"[19/20] 'Dear hiring manager, I am writing to app' -\u003e ' HR manager. I am looking for a person who is expe'\n"}
+,{"stream_name":"stdout","time":84.818225657,"data":"[20/20] 'The train left the station at exactly se' -\u003e ' saw the train approaching. He turned to look at t'\n"}
+,{"stream_name":"stdout","time":84.818229,"data":"Saved 20 references to /tmp/project/data/reference_outputs.json in 9.2s\n"}
+,{"stream_name":"stdout","time":86.032335041,"data":"===== make_reference_gpu: exit 0 after 19 s\n"}
+,{"stream_name":"stdout","time":86.034118341,"data":"CPU vs GPU reference outputs: 20/20 prompts identical\n"}
+,{"stream_name":"stdout","time":86.034133714,"data":"\n"}
+,{"stream_name":"stdout","time":86.034138424,"data":"===== pytest_two_gpus: /usr/bin/python3 -m pytest -q -rfE --junitxml /kaggle/working/gpu_results/pytest_two_gpus.xml tests\n"}
+,{"stream_name":"stdout","time":373.839740336,"data":"........................................................................ [ 63%]\n"}
+,{"stream_name":"stdout","time":388.696165231,"data":"..........................................                               [100%]\n"}
+,{"stream_name":"stdout","time":388.696213631,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":388.696219729,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696224797,"data":"  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'\n"}
+,{"stream_name":"stdout","time":388.696246521,"data":"    prop = Group((name + Suppress(\"=\") + comma_separated(value)) | oneOf(_CONSTANTS))\n"}
+,{"stream_name":"stdout","time":388.696250599,"data":"\n"}
+,{"stream_name":"stdout","time":388.696253684,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696256859,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.69626016,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696263599,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696267416,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696270696,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696274833,"data":"  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'\n"}
+,{"stream_name":"stdout","time":388.69627914,"data":"    parse = parser.parseString(pattern)\n"}
+,{"stream_name":"stdout","time":388.696282463,"data":"\n"}
+,{"stream_name":"stdout","time":388.696285715,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696289158,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696292693,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696296335,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696300016,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696303539,"data":"tests/test_setup.py::test_libraries_import\n"}
+,{"stream_name":"stdout","time":388.696306964,"data":"  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'\n"}
+,{"stream_name":"stdout","time":388.696310734,"data":"    parser.resetCache()\n"}
+,{"stream_name":"stdout","time":388.69631405,"data":"\n"}
+,{"stream_name":"stdout","time":388.696317594,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":388.696321458,"data":"114 passed, 13 warnings in 292.08s (0:04:52)\n"}
+,{"stream_name":"stdout","time":390.159254908,"data":"===== pytest_two_gpus: exit 0 after 304 s\n"}
+,{"stream_name":"stdout","time":390.174922753,"data":"\n"}
+,{"stream_name":"stdout","time":390.17494406,"data":"All steps done in 6.5 min; results in /kaggle/working/gpu_results\n"}
+,{"stream_name":"stdout","time":390.17507434,"data":"  ok   install (26.0 s)\n"}
+,{"stream_name":"stdout","time":390.175082886,"data":"  ok   versions (15.0 s)\n"}
+,{"stream_name":"stdout","time":390.175087343,"data":"  ok   download_model (24.2 s)\n"}
+,{"stream_name":"stdout","time":390.175091052,"data":"  ok   make_reference_gpu (19.4 s)\n"}
+,{"stream_name":"stdout","time":390.175094698,"data":"  ok   pytest_two_gpus (304.1 s)\n"}
+,{"stream_name":"stdout","time":390.175098244,"data":"  ok   total (388.8 s)\n"}
+,{"stream_name":"stderr","time":392.29472198,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":392.294781732,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":392.502857559,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":392.502902889,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":393.305791606,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":394.219892141,"data":"[NbConvertApp] Writing 362682 bytes to __results__.html\n"}
+]

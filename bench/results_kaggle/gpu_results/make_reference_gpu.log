@@ -1,0 +1,24 @@
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2465.14it/s]
+[ 1/20] 'The quick brown fox' -> 'es are a great way to get a little bit of a kick o'
+[ 2/20] 'Once upon a time, in a small village by ' -> ' a man named Tzal, who had been a member of the ro'
+[ 3/20] 'The capital of France is' -> ' the capital of the French Republic, and the capit'
+[ 4/20] 'In distributed systems, a consensus algo' -> ' determine the best way to distribute the data.\n\nT'
+[ 5/20] 'def fibonacci(n):' -> '\n\nreturn n\n\ndef fibonacci(n):\n\nreturn n\n\ndef fibon'
+[ 6/20] 'The weather today is' -> " very good, and we're going to be able to get some"
+[ 7/20] 'Scientists have recently discovered a ne' -> " bacteria that can grow in the soil of the Earth's"
+[ 8/20] 'The most important lesson I learned in c' -> " that you have to be a good student. I think that'"
+[ 9/20] 'To make a cup of tea, first' -> ' you need to make a cup of tea.\n\nYou can make a cu'
+[10/20] 'Artificial intelligence will change the ' -> ' it will be able to do so much more than just do w'
+[11/20] 'The history of the Roman Empire begins w' -> ' the fall of the Roman Empire. The Roman Empire wa'
+[12/20] 'My favourite book is' -> " The Great Gatsby by John Updike. It's a great rea"
+[13/20] 'When the server crashed at midnight, the' -> ' were able to get the server back online.\n\n"We wer'
+[14/20] 'A computer network is a set of computers' -> ' are connected to a computer network. The computer'
+[15/20] 'The football match ended with a score of' -> ' 1-0.\n\nThe match was played at the Stade de France'
+[16/20] 'In 1969, astronauts landed on the Moon. ' -> ' was the first time that a human had landed on the'
+[17/20] 'The recipe calls for two cups of flour, ' -> ' one cup of water.\n\nThe recipe calls for two cups '
+[18/20] 'Machine learning models are trained on l' -> ' predict future outcomes.\n\nThe model is then train'
+[19/20] 'Dear hiring manager, I am writing to app' -> ' HR manager. I am looking for a person who is expe'
+[20/20] 'The train left the station at exactly se' -> ' saw the train approaching. He turned to look at t'
+Saved 20 references to /tmp/project/data/reference_outputs.json in 9.8s

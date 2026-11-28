@@ -29,11 +29,11 @@ conda create -p ./.venv python=3.11 -y
 | `src/` | All components; `config.py` holds shared constants (split layer, queue size, deadlines) |
 | `proto/` | gRPC / Protocol Buffers definitions |
 | `tests/` | pytest suite (correctness, concurrency, crash, duplicate and overload tests) |
-| `bench/` | Benchmark scripts; raw CSV results in `bench/results/` |
+| `bench/` | Benchmark scripts; raw CSV results in `bench/results/` (laptop CPU) and `bench/results_kaggle/` (two GPUs) |
 | `data/` | `prompts.json` (20 test prompts) and, from Phase 1, `reference_outputs.json` |
-| `scripts/` | Helper scripts such as `download_model.py` |
+| `scripts/` | Helper scripts: `download_model.py`, `make_reference.py`, and the Kaggle GPU run (`kaggle_push.py`, `kaggle_gpu_run.py`) |
 | `models/` | Local GPT-2 weights (git-ignored) |
-| `docs/` | Proposal, concept guide, writeup |
+| `docs/` | Proposal, concept guide, final report (`Team4_Final_Report.pdf`, LaTeX source in `docs/report/`) |
 
 ## Benchmarks
 
@@ -56,6 +56,34 @@ Each experiment can also run on its own (`python -m bench.e2_concurrency --help`
 
 E3 (micro-batching) is not measured because Phase 7 was skipped. To measure two machines, start the workers and coordinator by hand on them and run `python -m bench.e1_baseline --external HOST:PORT --label two_machines`.
 
+## Running on GPUs
+
+Each worker can run on its own GPU. The coordinator, protocol and recovery are unchanged; activations still go
+from Worker A to Worker B over gRPC (through host memory).
+
+```bash
+python -m src.launcher --device cuda --gpus 0,1                    # Worker A on GPU 0, Worker B on GPU 1
+python -m src.launcher --device cuda --gpus 0,0                    # both workers share GPU 0
+PIPELINE_DEVICE=cuda PIPELINE_GPUS=0,1 python -m pytest -q         # whole test suite on two GPUs
+PIPELINE_DEVICE=cuda PIPELINE_GPUS=0,1 python -m bench.run_all     # every benchmark on two GPUs
+```
+
+Needs a CUDA build of PyTorch (the pinned `requirements.txt` installs the CPU build). Tests compare against
+`data/reference_outputs.json`, made on the CPU. On the T4s the GPU gave identical outputs for all 20 prompts; on
+other GPUs, regenerate the file there with `PIPELINE_DEVICE=cuda python scripts/make_reference.py` (this overwrites it).
+
+**Kaggle ("GPU T4 x2").** `python scripts/kaggle_push.py` packs the project into a private Kaggle script and
+starts it on two T4s; it installs the libraries, downloads GPT-2, regenerates the references on the GPU, runs the
+tests and every benchmark with two GPUs, then E1 and E2 with one shared GPU and with the CPU only. Needs the Kaggle
+CLI and `~/.kaggle/kaggle.json`; options `--quick` (smoke run) and `--tests-only`. Fetch the results with
+`kaggle kernels output <user>/parallel-llm-pipeline-gpu -p bench/results_kaggle`, then
+`python -m bench.plot_gpu` makes `bench/figures/gpu_comparison.png` and `bench/results_kaggle/summary_gpu.md`.
+
+Results on Kaggle (2× T4, 4 vCPUs): 114/114 tests pass and every output matches single-process inference. Per
+token: 83.6 ms CPU only, 11.3 ms one GPU, 11.4 ms two GPUs; throughput peaks at about 147 tok/s. Two GPUs are
+barely faster than one because GPT-2 small keeps each T4 only 16–18% busy: the RPC hop (about 3.3 ms per token)
+and the host CPU set the pace. See Section 7 of the report.
+
 ## Status
 
 - [x] Phase 0: environment, pinned versions, local model, test prompts
@@ -67,4 +95,5 @@ E3 (micro-batching) is not measured because Phase 7 was skipped. To measure two 
 - [x] Phase 6: failure detection and recovery by replay
 - [ ] Phase 7: micro-batching (optional, skipped for now)
 - [x] Phase 8: benchmarks (E1, E2, E4, E5, E6 and the split-point bonus)
-- [ ] Phase 9: report and demo
+- [x] Multi-GPU run: one GPU per worker, tests and benchmarks on Kaggle's two T4s
+- [ ] Phase 9: report done (`docs/Team4_Final_Report.pdf`); demo script still to do

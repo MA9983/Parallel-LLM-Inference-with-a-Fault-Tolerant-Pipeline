@@ -1,0 +1,419 @@
+[{"stream_name":"stderr","time":1.27514578,"data":"/kaggle/src/script.py:5: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.275191325,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)), mode=\"r:gz\").extractall(PROJECT)\n"}
+,{"stream_name":"stdout","time":1.509076074,"data":"python 3.13.16\n"}
+,{"stream_name":"stdout","time":1.509101515,"data":"cpu cores 4\n"}
+,{"stream_name":"stdout","time":1.509105714,"data":"ram 31.3 GB\n"}
+,{"stream_name":"stdout","time":1.5091093089999998,"data":"index, name, memory.total [MiB], driver_version\n"}
+,{"stream_name":"stdout","time":1.509112971,"data":"0, Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.509116473,"data":"1, Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.509120002,"data":"\n"}
+,{"stream_name":"stdout","time":1.50912508,"data":"Architecture:                            x86_64\n"}
+,{"stream_name":"stdout","time":1.509132433,"data":"CPU op-mode(s):                          32-bit, 64-bit\n"}
+,{"stream_name":"stdout","time":1.509135155,"data":"Address sizes:                           46 bits physical, 48 bits virtual\n"}
+,{"stream_name":"stdout","time":1.509137771,"data":"Byte Order:                              Little Endian\n"}
+,{"stream_name":"stdout","time":1.509140161,"data":"CPU(s):                                  4\n"}
+,{"stream_name":"stdout","time":1.509142593,"data":"On-line CPU(s) list:                     0-3\n"}
+,{"stream_name":"stdout","time":1.509145077,"data":"Vendor ID:                               GenuineIntel\n"}
+,{"stream_name":"stdout","time":1.5091476990000001,"data":"Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\n"}
+,{"stream_name":"stdout","time":1.509150231,"data":"CPU family:                              6\n"}
+,{"stream_name":"stdout","time":1.50915273,"data":"Model:                                   85\n"}
+,{"stream_name":"stdout","time":1.509155085,"data":"Thread(s) per core:                      2\n"}
+,{"stream_name":"stdout","time":1.509157499,"data":"Core(s) per socket:                      2\n"}
+,{"stream_name":"stdout","time":1.509159823,"data":"Socket(s):                               1\n"}
+,{"stream_name":"stdout","time":1.509162151,"data":"Stepping:                                3\n"}
+,{"stream_name":"stdout","time":1.5091644770000001,"data":"BogoMIPS:                                4000.40\n"}
+,{"stream_name":"stdout","time":1.509168695,"data":"Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm mpx avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat md_clear arch_capabilities\n"}
+,{"stream_name":"stdout","time":1.509174311,"data":"Hypervisor vendor:                       KVM\n"}
+,{"stream_name":"stdout","time":1.5091767,"data":"Virtualization type:                     full\n"}
+,{"stream_name":"stdout","time":1.509179482,"data":"L1d cache:                               64 KiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.509181933,"data":"L1i cache:                               64 KiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.5091843360000001,"data":"L2 cache:                                2 MiB (2 instances)\n"}
+,{"stream_name":"stdout","time":1.509195716,"data":"L3 cache:                                38.5 MiB (1 instance)\n"}
+,{"stream_name":"stdout","time":1.5091983770000001,"data":"NUMA node(s):                            1\n"}
+,{"stream_name":"stdout","time":1.5092007710000002,"data":"NUMA node0 CPU(s):                       0-3\n"}
+,{"stream_name":"stdout","time":1.509203133,"data":"Vulnerability Gather data sampling:      Not affected\n"}
+,{"stream_name":"stdout","time":1.509206397,"data":"Vulnerability Ghostwrite:                Not affected\n"}
+,{"stream_name":"stdout","time":1.509208853,"data":"Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\n"}
+,{"stream_name":"stdout","time":1.509211347,"data":"Vulnerability Itlb multihit:             Not affected\n"}
+,{"stream_name":"stdout","time":1.509213793,"data":"Vulnerability L1tf:                      Mitigation; PTE Inversion\n"}
+,{"stream_name":"stdout","time":1.509216208,"data":"Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.509218645,"data":"Vulnerability Meltdown:                  Mitigation; PTI\n"}
+,{"stream_name":"stdout","time":1.509221139,"data":"Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.509223617,"data":"Vulnerability Old microcode:             Not affected\n"}
+,{"stream_name":"stdout","time":1.509225977,"data":"Vulnerability Reg file data sampling:    Not affected\n"}
+,{"stream_name":"stdout","time":1.509228391,"data":"Vulnerability Retbleed:                  Mitigation; IBRS\n"}
+,{"stream_name":"stdout","time":1.509230829,"data":"Vulnerability Spec rstack overflow:      Not affected\n"}
+,{"stream_name":"stdout","time":1.50923322,"data":"Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\n"}
+,{"stream_name":"stdout","time":1.509235689,"data":"Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\n"}
+,{"stream_name":"stdout","time":1.509238301,"data":"Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\n"}
+,{"stream_name":"stdout","time":1.509240855,"data":"Vulnerability Srbds:                     Not affected\n"}
+,{"stream_name":"stdout","time":1.5092531729999998,"data":"Vulnerability Tsa:                       Not affected\n"}
+,{"stream_name":"stdout","time":1.509256025,"data":"Vulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT Host state unknown\n"}
+,{"stream_name":"stdout","time":1.509258525,"data":"Vulnerability Vmscape:                   Not affected\n"}
+,{"stream_name":"stdout","time":1.509260933,"data":"\n"}
+,{"stream_name":"stdout","time":1.509263187,"data":"\n"}
+,{"stream_name":"stdout","time":1.50926548,"data":"===== install: /usr/bin/python3 -m pip install -q grpcio==1.84.1 grpcio-tools==1.84.1 protobuf==7.36.2 transformers==5.20.2 tokenizers==0.23.3 huggingface_hub==2.3.0 safetensors==0.8.0 pytest==9.1.1 psutil==7.2.2\n"}
+,{"stream_name":"stdout","time":31.107615707,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":31.107644025,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.3.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":31.107649838,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.3.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":31.107664323,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":31.466701322,"data":"===== install: exit 0 after 30 s\n"}
+,{"stream_name":"stdout","time":31.467056345,"data":"\n"}
+,{"stream_name":"stdout","time":31.467070741,"data":"===== versions: /usr/bin/python3 -c import torch, transformers, grpc; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'gpus', torch.cuda.device_count()); print('transformers', transformers.__version__, 'grpcio', grpc.__version__)\n"}
+,{"stream_name":"stdout","time":45.329201858,"data":"torch 2.11.0+cu130 cuda 13.0 gpus 2\n"}
+,{"stream_name":"stdout","time":45.329259166,"data":"transformers 5.20.2 grpcio 1.84.1\n"}
+,{"stream_name":"stdout","time":48.19397979,"data":"===== versions: exit 0 after 17 s\n"}
+,{"stream_name":"stdout","time":48.194360537,"data":"\n"}
+,{"stream_name":"stdout","time":48.196464509,"data":"===== download_model: /usr/bin/python3 scripts/download_model.py\n"}
+,{"stream_name":"stdout","time":66.122713183,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":70.772602722,"data":"Downloading GPT-2 small (about 500 MB)...\n"}
+,{"stream_name":"stdout","time":70.772654912,"data":"\n"}
+,{"stream_name":"stdout","time":70.834487235,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":70.834521066,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2403.46it/s]\n"}
+,{"stream_name":"stdout","time":72.825543554,"data":"\n"}
+,{"stream_name":"stdout","time":73.178194839,"data":"Writing model shards:   0%|          | 0/1 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":73.178249166,"data":"Writing model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  2.84it/s]\n"}
+,{"stream_name":"stdout","time":73.178265582,"data":"Writing model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  2.84it/s]\n"}
+,{"stream_name":"stdout","time":73.232899569,"data":"Saved to /tmp/project/models/gpt2 (124.4M parameters)\n"}
+,{"stream_name":"stdout","time":74.532285278,"data":"===== download_model: exit 0 after 26 s\n"}
+,{"stream_name":"stdout","time":74.533017887,"data":"\n"}
+,{"stream_name":"stdout","time":74.533034055,"data":"===== make_reference_gpu: /usr/bin/python3 scripts/make_reference.py\n"}
+,{"stream_name":"stdout","time":83.637570228,"data":"\n"}
+,{"stream_name":"stdout","time":83.697824705,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":83.697864493,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2465.14it/s]\n"}
+,{"stream_name":"stdout","time":94.249664488,"data":"[ 1/20] 'The quick brown fox' -\u003e 'es are a great way to get a little bit of a kick o'\n"}
+,{"stream_name":"stdout","time":94.249705853,"data":"[ 2/20] 'Once upon a time, in a small village by ' -\u003e ' a man named Tzal, who had been a member of the ro'\n"}
+,{"stream_name":"stdout","time":94.249728394,"data":"[ 3/20] 'The capital of France is' -\u003e ' the capital of the French Republic, and the capit'\n"}
+,{"stream_name":"stdout","time":94.249735844,"data":"[ 4/20] 'In distributed systems, a consensus algo' -\u003e ' determine the best way to distribute the data.\\n\\nT'\n"}
+,{"stream_name":"stdout","time":94.249761747,"data":"[ 5/20] 'def fibonacci(n):' -\u003e '\\n\\nreturn n\\n\\ndef fibonacci(n):\\n\\nreturn n\\n\\ndef fibon'\n"}
+,{"stream_name":"stdout","time":94.249780452,"data":"[ 6/20] 'The weather today is' -\u003e \" very good, and we're going to be able to get some\"\n"}
+,{"stream_name":"stdout","time":94.249805663,"data":"[ 7/20] 'Scientists have recently discovered a ne' -\u003e \" bacteria that can grow in the soil of the Earth's\"\n"}
+,{"stream_name":"stdout","time":94.249810967,"data":"[ 8/20] 'The most important lesson I learned in c' -\u003e \" that you have to be a good student. I think that'\"\n"}
+,{"stream_name":"stdout","time":94.24981591,"data":"[ 9/20] 'To make a cup of tea, first' -\u003e ' you need to make a cup of tea.\\n\\nYou can make a cu'\n"}
+,{"stream_name":"stdout","time":94.249821002,"data":"[10/20] 'Artificial intelligence will change the ' -\u003e ' it will be able to do so much more than just do w'\n"}
+,{"stream_name":"stdout","time":94.24982577,"data":"[11/20] 'The history of the Roman Empire begins w' -\u003e ' the fall of the Roman Empire. The Roman Empire wa'\n"}
+,{"stream_name":"stdout","time":94.249830802,"data":"[12/20] 'My favourite book is' -\u003e \" The Great Gatsby by John Updike. It's a great rea\"\n"}
+,{"stream_name":"stdout","time":94.249835927,"data":"[13/20] 'When the server crashed at midnight, the' -\u003e ' were able to get the server back online.\\n\\n\"We wer'\n"}
+,{"stream_name":"stdout","time":94.249841011,"data":"[14/20] 'A computer network is a set of computers' -\u003e ' are connected to a computer network. The computer'\n"}
+,{"stream_name":"stdout","time":94.249845266,"data":"[15/20] 'The football match ended with a score of' -\u003e ' 1-0.\\n\\nThe match was played at the Stade de France'\n"}
+,{"stream_name":"stdout","time":94.249849437,"data":"[16/20] 'In 1969, astronauts landed on the Moon. ' -\u003e ' was the first time that a human had landed on the'\n"}
+,{"stream_name":"stdout","time":94.24985359,"data":"[17/20] 'The recipe calls for two cups of flour, ' -\u003e ' one cup of water.\\n\\nThe recipe calls for two cups '\n"}
+,{"stream_name":"stdout","time":94.249857787,"data":"[18/20] 'Machine learning models are trained on l' -\u003e ' predict future outcomes.\\n\\nThe model is then train'\n"}
+,{"stream_name":"stdout","time":94.249862068,"data":"[19/20] 'Dear hiring manager, I am writing to app' -\u003e ' HR manager. I am looking for a person who is expe'\n"}
+,{"stream_name":"stdout","time":94.24986625,"data":"[20/20] 'The train left the station at exactly se' -\u003e ' saw the train approaching. He turned to look at t'\n"}
+,{"stream_name":"stdout","time":94.249871678,"data":"Saved 20 references to /tmp/project/data/reference_outputs.json in 9.8s\n"}
+,{"stream_name":"stdout","time":95.544009534,"data":"===== make_reference_gpu: exit 0 after 21 s\n"}
+,{"stream_name":"stdout","time":95.54702117,"data":"CPU vs GPU reference outputs: 20/20 prompts identical\n"}
+,{"stream_name":"stdout","time":95.547040852,"data":"\n"}
+,{"stream_name":"stdout","time":95.547045234,"data":"===== pytest_two_gpus: /usr/bin/python3 -m pytest -q -rfE --junitxml /kaggle/working/gpu_results/pytest_two_gpus.xml tests\n"}
+,{"stream_name":"stdout","time":108.883163729,"data":"\n"}
+,{"stream_name":"stdout","time":108.883206222,"data":"==================================== ERRORS ====================================\n"}
+,{"stream_name":"stdout","time":108.883212722,"data":"___________________ ERROR collecting tests/test_overload.py ____________________\n"}
+,{"stream_name":"stdout","time":108.883216978,"data":"ImportError while importing test module '/tmp/project/tests/test_overload.py'.\n"}
+,{"stream_name":"stdout","time":108.883222144,"data":"Hint: make sure your test modules/packages have valid Python names.\n"}
+,{"stream_name":"stdout","time":108.883239372,"data":"Traceback:\n"}
+,{"stream_name":"stdout","time":108.88324345,"data":"/usr/lib/python3.13/importlib/__init__.py:88: in import_module\n"}
+,{"stream_name":"stdout","time":108.883247484,"data":"    return _bootstrap._gcd_import(name[level:], package, level)\n"}
+,{"stream_name":"stdout","time":108.883251714,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":108.88326061,"data":"tests/test_overload.py:17: in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":108.883265632,"data":"    from tests.conftest import start_pipeline, stop_pipeline\n"}
+,{"stream_name":"stdout","time":108.883269581,"data":"E   ModuleNotFoundError: No module named 'tests.conftest'\n"}
+,{"stream_name":"stdout","time":108.883273288,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":108.883277227,"data":"ERROR tests/test_overload.py\n"}
+,{"stream_name":"stdout","time":108.883281146,"data":"!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n"}
+,{"stream_name":"stdout","time":108.883284971,"data":"1 error in 0.39s\n"}
+,{"stream_name":"stdout","time":110.12418313,"data":"===== pytest_two_gpus: exit 2 after 15 s\n"}
+,{"stream_name":"stdout","time":110.125438777,"data":"\n"}
+,{"stream_name":"stdout","time":110.125458699,"data":"===== bench_two_gpus: /usr/bin/python3 -m bench.run_all\n"}
+,{"stream_name":"stdout","time":119.437811314,"data":"== E1 baseline vs pipeline\n"}
+,{"stream_name":"stdout","time":119.577353177,"data":"\n"}
+,{"stream_name":"stdout","time":119.63680452,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":119.636839853,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2494.74it/s]\n"}
+,{"stream_name":"stdout","time":120.290697628,"data":"  single_process\n"}
+,{"stream_name":"stdout","time":169.392688751,"data":"  split_inprocess\n"}
+,{"stream_name":"stdout","time":232.297771131,"data":"  pipeline 'e1' up (defaults)\n"}
+,{"stream_name":"stdout","time":232.968687856,"data":"  pipeline_local run 1/5\n"}
+,{"stream_name":"stdout","time":244.467162523,"data":"  pipeline_local run 2/5\n"}
+,{"stream_name":"stdout","time":255.947813779,"data":"  pipeline_local run 3/5\n"}
+,{"stream_name":"stdout","time":267.464447734,"data":"  pipeline_local run 4/5\n"}
+,{"stream_name":"stdout","time":278.748433472,"data":"  pipeline_local run 5/5\n"}
+,{"stream_name":"stdout","time":291.801654298,"data":"   done in 172 s\n"}
+,{"stream_name":"stdout","time":291.801697003,"data":"== E2 concurrency scaling\n"}
+,{"stream_name":"stdout","time":305.926926456,"data":"  pipeline 'e2' up (defaults)\n"}
+,{"stream_name":"stdout","time":307.187903335,"data":"   1 clients run 1/5:   88.4 tok/s\n"}
+,{"stream_name":"stdout","time":307.752656065,"data":"   1 clients run 2/5:   88.7 tok/s\n"}
+,{"stream_name":"stdout","time":308.320451701,"data":"   1 clients run 3/5:   88.3 tok/s\n"}
+,{"stream_name":"stdout","time":308.893867368,"data":"   1 clients run 4/5:   87.4 tok/s\n"}
+,{"stream_name":"stdout","time":309.450498564,"data":"   1 clients run 5/5:   90.0 tok/s\n"}
+,{"stream_name":"stdout","time":310.110019335,"data":"   2 clients run 1/5:  152.1 tok/s\n"}
+,{"stream_name":"stdout","time":310.793578897,"data":"   2 clients run 2/5:  146.7 tok/s\n"}
+,{"stream_name":"stdout","time":311.485650598,"data":"   2 clients run 3/5:  144.9 tok/s\n"}
+,{"stream_name":"stdout","time":312.166631386,"data":"   2 clients run 4/5:  147.2 tok/s\n"}
+,{"stream_name":"stdout","time":312.872809757,"data":"   2 clients run 5/5:  142.0 tok/s\n"}
+,{"stream_name":"stdout","time":314.259132833,"data":"   4 clients run 1/5:  144.7 tok/s\n"}
+,{"stream_name":"stdout","time":315.635250848,"data":"   4 clients run 2/5:  145.7 tok/s\n"}
+,{"stream_name":"stdout","time":317.045775691,"data":"   4 clients run 3/5:  142.2 tok/s\n"}
+,{"stream_name":"stdout","time":318.461800673,"data":"   4 clients run 4/5:  141.6 tok/s\n"}
+,{"stream_name":"stdout","time":319.791512421,"data":"   4 clients run 5/5:  151.0 tok/s\n"}
+,{"stream_name":"stdout","time":322.575962389,"data":"   8 clients run 1/5:  144.0 tok/s\n"}
+,{"stream_name":"stdout","time":325.335054936,"data":"   8 clients run 2/5:  145.4 tok/s\n"}
+,{"stream_name":"stdout","time":328.189272076,"data":"   8 clients run 3/5:  140.5 tok/s\n"}
+,{"stream_name":"stdout","time":330.944681168,"data":"   8 clients run 4/5:  145.5 tok/s\n"}
+,{"stream_name":"stdout","time":333.673099277,"data":"   8 clients run 5/5:  147.0 tok/s\n"}
+,{"stream_name":"stdout","time":339.564450676,"data":"  16 clients run 1/5:  136.1 tok/s\n"}
+,{"stream_name":"stdout","time":345.44862928,"data":"  16 clients run 2/5:  136.3 tok/s\n"}
+,{"stream_name":"stdout","time":351.511892192,"data":"  16 clients run 3/5:  132.2 tok/s\n"}
+,{"stream_name":"stdout","time":357.559066632,"data":"  16 clients run 4/5:  132.6 tok/s\n"}
+,{"stream_name":"stdout","time":363.531623283,"data":"  16 clients run 5/5:  134.3 tok/s\n"}
+,{"stream_name":"stdout","time":365.252088032,"data":"   done in 73 s\n"}
+,{"stream_name":"stdout","time":365.252124213,"data":"== E4 communication cost\n"}
+,{"stream_name":"stdout","time":365.310483623,"data":"\n"}
+,{"stream_name":"stdout","time":365.372320871,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":365.3723576,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2401.10it/s]\n"}
+,{"stream_name":"stdout","time":380.680706522,"data":"  pipeline 'e4_float32' up (--activation-dtype float32)\n"}
+,{"stream_name":"stdout","time":382.54209765,"data":"  float32 prompt  16: prefill 49,152 B, decode 3,072 B, tokens match\n"}
+,{"stream_name":"stdout","time":383.720120199,"data":"  float32 prompt  64: prefill 196,608 B, decode 3,072 B, tokens match\n"}
+,{"stream_name":"stdout","time":384.954078771,"data":"  float32 prompt 256: prefill 786,432 B, decode 3,072 B, tokens match\n"}
+,{"stream_name":"stdout","time":401.127312636,"data":"  pipeline 'e4_float16' up (--activation-dtype float16)\n"}
+,{"stream_name":"stdout","time":402.995539996,"data":"  float16 prompt  16: prefill 24,576 B, decode 1,536 B, tokens match\n"}
+,{"stream_name":"stdout","time":404.301658612,"data":"  float16 prompt  64: prefill 98,304 B, decode 1,536 B, tokens match\n"}
+,{"stream_name":"stdout","time":405.651988449,"data":"  float16 prompt 256: prefill 393,216 B, decode 1,536 B, tokens match\n"}
+,{"stream_name":"stdout","time":407.221023432,"data":"   done in 42 s\n"}
+,{"stream_name":"stdout","time":407.221057152,"data":"== E5 failure recovery\n"}
+,{"stream_name":"stdout","time":421.589326193,"data":"  pipeline 'e5' up (defaults)\n"}
+,{"stream_name":"stdout","time":434.004293533,"data":"  kill A before step  1 run 1/5: gap  11033 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":445.798536454,"data":"  kill A before step  1 run 2/5: gap  11113 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":457.479042101,"data":"  kill A before step  1 run 3/5: gap  11028 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":468.871041856,"data":"  kill A before step  1 run 4/5: gap  10743 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":480.424450071,"data":"  kill A before step  1 run 5/5: gap  10911 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":491.795387021,"data":"  kill A before step 25 run 1/5: gap  10726 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":503.27181129,"data":"  kill A before step 25 run 2/5: gap  10765 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":514.802934593,"data":"  kill A before step 25 run 3/5: gap  10821 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":526.083820117,"data":"  kill A before step 25 run 4/5: gap  10617 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":537.575064748,"data":"  kill A before step 25 run 5/5: gap  10821 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":548.835287206,"data":"  kill A before step 49 run 1/5: gap  10718 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":560.300572327,"data":"  kill A before step 49 run 2/5: gap  10824 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":571.452767659,"data":"  kill A before step 49 run 3/5: gap  10462 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":582.670173144,"data":"  kill A before step 49 run 4/5: gap  10582 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":594.107630881,"data":"  kill A before step 49 run 5/5: gap  10736 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":605.478422833,"data":"  kill B before step  1 run 1/5: gap  10828 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":616.462313146,"data":"  kill B before step  1 run 2/5: gap  10428 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":627.544849783,"data":"  kill B before step  1 run 3/5: gap  10536 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":638.650172957,"data":"  kill B before step  1 run 4/5: gap  10546 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":649.637527918,"data":"  kill B before step  1 run 5/5: gap  10434 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":660.868208954,"data":"  kill B before step 25 run 1/5: gap  10633 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":672.287669746,"data":"  kill B before step 25 run 2/5: gap  10834 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":683.579812228,"data":"  kill B before step 25 run 3/5: gap  10740 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":694.760132141,"data":"  kill B before step 25 run 4/5: gap  10626 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":705.849459994,"data":"  kill B before step 25 run 5/5: gap  10526 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":717.123817393,"data":"  kill B before step 49 run 1/5: gap  10735 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":728.40811948,"data":"  kill B before step 49 run 2/5: gap  10730 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":739.592858104,"data":"  kill B before step 49 run 3/5: gap  10634 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":750.905448573,"data":"  kill B before step 49 run 4/5: gap  10757 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":762.035760067,"data":"  kill B before step 49 run 5/5: gap  10544 ms, recoveries 1, correct\n"}
+,{"stream_name":"stdout","time":763.604800667,"data":"   done in 356 s\n"}
+,{"stream_name":"stdout","time":763.604835834,"data":"== E6 overload\n"}
+,{"stream_name":"stdout","time":776.962901213,"data":"  pipeline 'e6_q4' up (--queue 4)\n"}
+,{"stream_name":"stdout","time":792.667520067,"data":"  queue  4 rate 0.5/s run 1/5: 7/7 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":806.245702928,"data":"  queue  4 rate 0.5/s run 2/5: 9/9 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/1, wrong 0\n"}
+,{"stream_name":"stdout","time":822.384830626,"data":"  queue  4 rate 0.5/s run 3/5: 9/9 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":836.357798937,"data":"  queue  4 rate 0.5/s run 4/5: 2/2 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":850.64946213,"data":"  queue  4 rate 0.5/s run 5/5: 6/6 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":865.470496539,"data":"  queue  4 rate 1/s run 1/5: 8/8 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":881.049634341,"data":"  queue  4 rate 1/s run 2/5: 12/12 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":896.715543442,"data":"  queue  4 rate 1/s run 3/5: 13/13 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/1, wrong 0\n"}
+,{"stream_name":"stdout","time":912.612270367,"data":"  queue  4 rate 1/s run 4/5: 17/17 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":928.483045129,"data":"  queue  4 rate 1/s run 5/5: 19/19 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":944.526927353,"data":"  queue  4 rate 2/s run 1/5: 21/21 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":960.745083791,"data":"  queue  4 rate 2/s run 2/5: 36/36 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":976.947982324,"data":"  queue  4 rate 2/s run 3/5: 28/28 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":993.052700843,"data":"  queue  4 rate 2/s run 4/5: 24/24 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1008.748133978,"data":"  queue  4 rate 2/s run 5/5: 29/29 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1024.93296136,"data":"  queue  4 rate 4/s run 1/5: 54/54 served, 0 rejected, 0 BUSY retries, peak queue A/B 3/2, wrong 0\n"}
+,{"stream_name":"stdout","time":1040.761274859,"data":"  queue  4 rate 4/s run 2/5: 59/59 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/3, wrong 0\n"}
+,{"stream_name":"stdout","time":1056.532011892,"data":"  queue  4 rate 4/s run 3/5: 59/59 served, 0 rejected, 1 BUSY retries, peak queue A/B 2/4, wrong 0\n"}
+,{"stream_name":"stdout","time":1073.075906225,"data":"  queue  4 rate 4/s run 4/5: 65/65 served, 0 rejected, 74 BUSY retries, peak queue A/B 4/4, wrong 0\n"}
+,{"stream_name":"stdout","time":1089.155124455,"data":"  queue  4 rate 4/s run 5/5: 62/62 served, 0 rejected, 0 BUSY retries, peak queue A/B 3/4, wrong 0\n"}
+,{"stream_name":"stdout","time":1105.273035761,"data":"  pipeline 'e6_q8' up (--queue 8)\n"}
+,{"stream_name":"stdout","time":1120.12102785,"data":"  queue  8 rate 0.5/s run 1/5: 8/8 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1135.781651668,"data":"  queue  8 rate 0.5/s run 2/5: 5/5 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1148.130137779,"data":"  queue  8 rate 0.5/s run 3/5: 7/7 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1157.322243561,"data":"  queue  8 rate 0.5/s run 4/5: 3/3 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1172.772411064,"data":"  queue  8 rate 0.5/s run 5/5: 8/8 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1188.491793091,"data":"  queue  8 rate 1/s run 1/5: 13/13 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1201.720292157,"data":"  queue  8 rate 1/s run 2/5: 17/17 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1217.312957625,"data":"  queue  8 rate 1/s run 3/5: 15/15 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1231.887925811,"data":"  queue  8 rate 1/s run 4/5: 11/11 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1247.100256909,"data":"  queue  8 rate 1/s run 5/5: 11/11 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1262.552841557,"data":"  queue  8 rate 2/s run 1/5: 31/31 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1278.704123584,"data":"  queue  8 rate 2/s run 2/5: 40/40 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/3, wrong 0\n"}
+,{"stream_name":"stdout","time":1294.910058269,"data":"  queue  8 rate 2/s run 3/5: 20/20 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1311.158173906,"data":"  queue  8 rate 2/s run 4/5: 30/30 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1327.354882043,"data":"  queue  8 rate 2/s run 5/5: 29/29 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1343.120061597,"data":"  queue  8 rate 4/s run 1/5: 62/62 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/3, wrong 0\n"}
+,{"stream_name":"stdout","time":1358.601014634,"data":"  queue  8 rate 4/s run 2/5: 59/59 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/4, wrong 0\n"}
+,{"stream_name":"stdout","time":1374.836184278,"data":"  queue  8 rate 4/s run 3/5: 58/58 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/5, wrong 0\n"}
+,{"stream_name":"stdout","time":1390.975819793,"data":"  queue  8 rate 4/s run 4/5: 51/51 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1407.160143906,"data":"  queue  8 rate 4/s run 5/5: 57/57 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/2, wrong 0\n"}
+,{"stream_name":"stdout","time":1423.327159044,"data":"  pipeline 'e6_q16' up (--queue 16)\n"}
+,{"stream_name":"stdout","time":1438.01830444,"data":"  queue 16 rate 0.5/s run 1/5: 10/10 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1454.192489197,"data":"  queue 16 rate 0.5/s run 2/5: 9/9 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1469.21699526,"data":"  queue 16 rate 0.5/s run 3/5: 15/15 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1483.990348652,"data":"  queue 16 rate 0.5/s run 4/5: 5/5 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1498.696257555,"data":"  queue 16 rate 0.5/s run 5/5: 8/8 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1514.709778963,"data":"  queue 16 rate 1/s run 1/5: 11/11 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1530.362464958,"data":"  queue 16 rate 1/s run 2/5: 23/23 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1545.071992526,"data":"  queue 16 rate 1/s run 3/5: 16/16 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1560.696282773,"data":"  queue 16 rate 1/s run 4/5: 20/20 served, 0 rejected, 0 BUSY retries, peak queue A/B 0/0, wrong 0\n"}
+,{"stream_name":"stdout","time":1575.759928016,"data":"  queue 16 rate 1/s run 5/5: 14/14 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1591.339144829,"data":"  queue 16 rate 2/s run 1/5: 20/20 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1606.671669,"data":"  queue 16 rate 2/s run 2/5: 25/25 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1622.863234906,"data":"  queue 16 rate 2/s run 3/5: 46/46 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/2, wrong 0\n"}
+,{"stream_name":"stdout","time":1639.110901296,"data":"  queue 16 rate 2/s run 4/5: 26/26 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1654.768426024,"data":"  queue 16 rate 2/s run 5/5: 39/39 served, 0 rejected, 0 BUSY retries, peak queue A/B 1/1, wrong 0\n"}
+,{"stream_name":"stdout","time":1670.345380635,"data":"  queue 16 rate 4/s run 1/5: 65/65 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/3, wrong 0\n"}
+,{"stream_name":"stdout","time":1686.435621319,"data":"  queue 16 rate 4/s run 2/5: 72/72 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/6, wrong 0\n"}
+,{"stream_name":"stdout","time":1702.690230452,"data":"  queue 16 rate 4/s run 3/5: 68/68 served, 0 rejected, 0 BUSY retries, peak queue A/B 2/2, wrong 0\n"}
+,{"stream_name":"stdout","time":1718.642648638,"data":"  queue 16 rate 4/s run 4/5: 62/62 served, 0 rejected, 0 BUSY retries, peak queue A/B 3/5, wrong 0\n"}
+,{"stream_name":"stdout","time":1734.397227373,"data":"  queue 16 rate 4/s run 5/5: 73/73 served, 0 rejected, 0 BUSY retries, peak queue A/B 3/4, wrong 0\n"}
+,{"stream_name":"stdout","time":1736.918073036,"data":"   done in 973 s\n"}
+,{"stream_name":"stdout","time":1736.918123024,"data":"== Split point\n"}
+,{"stream_name":"stdout","time":1750.527812678,"data":"  pipeline 'split5' up (--split 5)\n"}
+,{"stream_name":"stdout","time":1765.042532809,"data":"  split 5/7: A 3.37 ms, B 4.98 ms per decode step\n"}
+,{"stream_name":"stdout","time":1780.159461077,"data":"  pipeline 'split6' up (--split 6)\n"}
+,{"stream_name":"stdout","time":1794.441788118,"data":"  split 6/6: A 3.82 ms, B 4.41 ms per decode step\n"}
+,{"stream_name":"stdout","time":1809.552777314,"data":"  pipeline 'split7' up (--split 7)\n"}
+,{"stream_name":"stdout","time":1824.122323358,"data":"  split 7/5: A 4.37 ms, B 3.99 ms per decode step\n"}
+,{"stream_name":"stdout","time":1839.501852531,"data":"  pipeline 'split8' up (--split 8)\n"}
+,{"stream_name":"stdout","time":1853.718969814,"data":"  split 8/4: A 5.14 ms, B 3.55 ms per decode step\n"}
+,{"stream_name":"stdout","time":1855.187373608,"data":"   done in 118 s\n"}
+,{"stream_name":"stdout","time":1855.187405698,"data":"== Graphs and summary\n"}
+,{"stream_name":"stdout","time":1857.368508523,"data":"  bench/figures/e1_latency.png\n"}
+,{"stream_name":"stdout","time":1857.368542098,"data":"  bench/figures/e2_scaling.png\n"}
+,{"stream_name":"stdout","time":1857.368547136,"data":"  bench/figures/e4_bytes.png\n"}
+,{"stream_name":"stdout","time":1857.36855139,"data":"  bench/figures/e5_recovery.png\n"}
+,{"stream_name":"stdout","time":1857.368559498,"data":"  bench/figures/e6_overload.png\n"}
+,{"stream_name":"stdout","time":1857.36856301,"data":"  bench/figures/split_point.png\n"}
+,{"stream_name":"stdout","time":1857.368565831,"data":"  bench/results/summary.md\n"}
+,{"stream_name":"stdout","time":1857.368568731,"data":"All done in 29.0 min\n"}
+,{"stream_name":"stdout","time":1858.779031186,"data":"===== bench_two_gpus: exit 0 after 1749 s\n"}
+,{"stream_name":"stdout","time":1859.658012376,"data":"\n"}
+,{"stream_name":"stdout","time":1859.658042697,"data":"===== bench_one_gpu_e1: /usr/bin/python3 -m bench.e1_baseline --repeats 5\n"}
+,{"stream_name":"stdout","time":1867.779390415,"data":"\n"}
+,{"stream_name":"stdout","time":1867.836162918,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":1867.836192301,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2611.10it/s]\n"}
+,{"stream_name":"stdout","time":1868.464361603,"data":"  single_process\n"}
+,{"stream_name":"stdout","time":1915.506885507,"data":"  split_inprocess\n"}
+,{"stream_name":"stdout","time":1976.513416331,"data":"  pipeline 'e1' up (defaults)\n"}
+,{"stream_name":"stdout","time":1977.224353496,"data":"  pipeline_local run 1/5\n"}
+,{"stream_name":"stdout","time":1988.766986789,"data":"  pipeline_local run 2/5\n"}
+,{"stream_name":"stdout","time":2000.238752613,"data":"  pipeline_local run 3/5\n"}
+,{"stream_name":"stdout","time":2011.49984294,"data":"  pipeline_local run 4/5\n"}
+,{"stream_name":"stdout","time":2022.927845116,"data":"  pipeline_local run 5/5\n"}
+,{"stream_name":"stdout","time":2037.077296671,"data":"===== bench_one_gpu_e1: exit 0 after 177 s\n"}
+,{"stream_name":"stdout","time":2037.077897368,"data":"\n"}
+,{"stream_name":"stdout","time":2037.077912264,"data":"===== bench_one_gpu_e2: /usr/bin/python3 -m bench.e2_concurrency --repeats 5\n"}
+,{"stream_name":"stdout","time":2051.341475391,"data":"  pipeline 'e2' up (defaults)\n"}
+,{"stream_name":"stdout","time":2052.62250088,"data":"   1 clients run 1/5:   84.1 tok/s\n"}
+,{"stream_name":"stdout","time":2053.213920285,"data":"   1 clients run 2/5:   84.7 tok/s\n"}
+,{"stream_name":"stdout","time":2053.803898718,"data":"   1 clients run 3/5:   85.2 tok/s\n"}
+,{"stream_name":"stdout","time":2054.384588401,"data":"   1 clients run 4/5:   86.3 tok/s\n"}
+,{"stream_name":"stdout","time":2054.961658531,"data":"   1 clients run 5/5:   86.8 tok/s\n"}
+,{"stream_name":"stdout","time":2055.683332401,"data":"   2 clients run 1/5:  139.0 tok/s\n"}
+,{"stream_name":"stdout","time":2056.430661575,"data":"   2 clients run 2/5:  134.2 tok/s\n"}
+,{"stream_name":"stdout","time":2057.171746697,"data":"   2 clients run 3/5:  135.3 tok/s\n"}
+,{"stream_name":"stdout","time":2057.879003252,"data":"   2 clients run 4/5:  141.8 tok/s\n"}
+,{"stream_name":"stdout","time":2058.610853048,"data":"   2 clients run 5/5:  137.0 tok/s\n"}
+,{"stream_name":"stdout","time":2060.037972625,"data":"   4 clients run 1/5:  140.5 tok/s\n"}
+,{"stream_name":"stdout","time":2061.446971968,"data":"   4 clients run 2/5:  142.3 tok/s\n"}
+,{"stream_name":"stdout","time":2062.911255792,"data":"   4 clients run 3/5:  136.9 tok/s\n"}
+,{"stream_name":"stdout","time":2064.374585433,"data":"   4 clients run 4/5:  137.0 tok/s\n"}
+,{"stream_name":"stdout","time":2065.788042892,"data":"   4 clients run 5/5:  141.8 tok/s\n"}
+,{"stream_name":"stdout","time":2068.541446195,"data":"   8 clients run 1/5:  145.6 tok/s\n"}
+,{"stream_name":"stdout","time":2071.335081409,"data":"   8 clients run 2/5:  143.7 tok/s\n"}
+,{"stream_name":"stdout","time":2074.172607212,"data":"   8 clients run 3/5:  141.3 tok/s\n"}
+,{"stream_name":"stdout","time":2077.063936973,"data":"   8 clients run 4/5:  138.7 tok/s\n"}
+,{"stream_name":"stdout","time":2079.834372598,"data":"   8 clients run 5/5:  144.7 tok/s\n"}
+,{"stream_name":"stdout","time":2085.663877909,"data":"  16 clients run 1/5:  137.5 tok/s\n"}
+,{"stream_name":"stdout","time":2091.565291917,"data":"  16 clients run 2/5:  135.9 tok/s\n"}
+,{"stream_name":"stdout","time":2097.25497523,"data":"  16 clients run 3/5:  140.9 tok/s\n"}
+,{"stream_name":"stdout","time":2103.095092625,"data":"  16 clients run 4/5:  137.3 tok/s\n"}
+,{"stream_name":"stdout","time":2109.021312721,"data":"  16 clients run 5/5:  135.3 tok/s\n"}
+,{"stream_name":"stdout","time":2110.57134639,"data":"===== bench_one_gpu_e2: exit 0 after 73 s\n"}
+,{"stream_name":"stdout","time":2110.57182753,"data":"\n"}
+,{"stream_name":"stdout","time":2110.571862928,"data":"===== plot_one_gpu: /usr/bin/python3 -m bench.plot\n"}
+,{"stream_name":"stdout","time":2112.247855766,"data":"  bench/figures/e1_latency.png\n"}
+,{"stream_name":"stdout","time":2112.247897819,"data":"  bench/figures/e2_scaling.png\n"}
+,{"stream_name":"stdout","time":2112.247903154,"data":"  bench/results/summary.md\n"}
+,{"stream_name":"stdout","time":2112.403308961,"data":"===== plot_one_gpu: exit 0 after 2 s\n"}
+,{"stream_name":"stdout","time":2112.408909378,"data":"\n"}
+,{"stream_name":"stdout","time":2112.408925212,"data":"===== bench_cpu_e1: /usr/bin/python3 -m bench.e1_baseline --repeats 5\n"}
+,{"stream_name":"stdout","time":2120.951396823,"data":"\n"}
+,{"stream_name":"stdout","time":2121.009653861,"data":"Loading weights:   0%|          | 0/148 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":2121.009684832,"data":"Loading weights: 100%|██████████| 148/148 [00:00\u003c00:00, 2546.68it/s]\n"}
+,{"stream_name":"stdout","time":2121.01971897,"data":"  single_process\n"}
+,{"stream_name":"stdout","time":2316.242157319,"data":"  split_inprocess\n"}
+,{"stream_name":"stdout","time":2524.868662961,"data":"  pipeline 'e1' up (defaults)\n"}
+,{"stream_name":"stdout","time":2526.627697144,"data":"  pipeline_local run 1/5\n"}
+,{"stream_name":"stdout","time":2611.441340371,"data":"  pipeline_local run 2/5\n"}
+,{"stream_name":"stdout","time":2695.856350067,"data":"  pipeline_local run 3/5\n"}
+,{"stream_name":"stdout","time":2779.895183192,"data":"  pipeline_local run 4/5\n"}
+,{"stream_name":"stdout","time":2863.891722252,"data":"  pipeline_local run 5/5\n"}
+,{"stream_name":"stdout","time":2949.030006287,"data":"===== bench_cpu_e1: exit 0 after 837 s\n"}
+,{"stream_name":"stdout","time":2949.030458181,"data":"\n"}
+,{"stream_name":"stdout","time":2949.030474553,"data":"===== bench_cpu_e2: /usr/bin/python3 -m bench.e2_concurrency --repeats 5\n"}
+,{"stream_name":"stdout","time":2962.552641793,"data":"  pipeline 'e2' up (defaults)\n"}
+,{"stream_name":"stdout","time":2968.449567354,"data":"   1 clients run 1/5:   12.0 tok/s\n"}
+,{"stream_name":"stdout","time":2972.728087078,"data":"   1 clients run 2/5:   11.7 tok/s\n"}
+,{"stream_name":"stdout","time":2976.884952594,"data":"   1 clients run 3/5:   12.0 tok/s\n"}
+,{"stream_name":"stdout","time":2981.043739417,"data":"   1 clients run 4/5:   12.0 tok/s\n"}
+,{"stream_name":"stdout","time":2985.273228024,"data":"   1 clients run 5/5:   11.8 tok/s\n"}
+,{"stream_name":"stdout","time":3001.927619273,"data":"   2 clients run 1/5:    6.0 tok/s\n"}
+,{"stream_name":"stdout","time":3016.950138502,"data":"   2 clients run 2/5:    6.7 tok/s\n"}
+,{"stream_name":"stdout","time":3031.380445294,"data":"   2 clients run 3/5:    6.9 tok/s\n"}
+,{"stream_name":"stdout","time":3051.414327087,"data":"   2 clients run 4/5:    5.0 tok/s\n"}
+,{"stream_name":"stdout","time":3066.205368276,"data":"   2 clients run 5/5:    6.8 tok/s\n"}
+,{"stream_name":"stdout","time":3102.150315031,"data":"   4 clients run 1/5:    5.6 tok/s\n"}
+,{"stream_name":"stdout","time":3137.412877574,"data":"   4 clients run 2/5:    5.7 tok/s\n"}
+,{"stream_name":"stdout","time":3184.422807842,"data":"   4 clients run 3/5:    4.3 tok/s\n"}
+,{"stream_name":"stdout","time":3226.847932047,"data":"   4 clients run 4/5:    4.7 tok/s\n"}
+,{"stream_name":"stdout","time":3268.984235427,"data":"   4 clients run 5/5:    4.7 tok/s\n"}
+,{"stream_name":"stdout","time":3335.954404824,"data":"   8 clients run 1/5:    6.0 tok/s\n"}
+,{"stream_name":"stdout","time":3417.922372664,"data":"   8 clients run 2/5:    4.9 tok/s\n"}
+,{"stream_name":"stdout","time":3492.166356559,"data":"   8 clients run 3/5:    5.4 tok/s\n"}
+,{"stream_name":"stdout","time":3558.784223777,"data":"   8 clients run 4/5:    6.0 tok/s\n"}
+,{"stream_name":"stdout","time":3625.368709693,"data":"   8 clients run 5/5:    6.0 tok/s\n"}
+,{"stream_name":"stdout","time":3779.925909951,"data":"  16 clients run 1/5:    5.2 tok/s\n"}
+,{"stream_name":"stdout","time":3927.418225319,"data":"  16 clients run 2/5:    5.4 tok/s\n"}
+,{"stream_name":"stdout","time":4066.566058415,"data":"  16 clients run 3/5:    5.7 tok/s\n"}
+,{"stream_name":"stdout","time":4208.716197461,"data":"  16 clients run 4/5:    5.6 tok/s\n"}
+,{"stream_name":"stdout","time":4350.299427537,"data":"  16 clients run 5/5:    5.7 tok/s\n"}
+,{"stream_name":"stdout","time":4351.748380736,"data":"===== bench_cpu_e2: exit 0 after 1403 s\n"}
+,{"stream_name":"stdout","time":4351.748840516,"data":"\n"}
+,{"stream_name":"stdout","time":4351.748856398,"data":"===== plot_cpu: /usr/bin/python3 -m bench.plot\n"}
+,{"stream_name":"stdout","time":4353.434803084,"data":"  bench/figures/e1_latency.png\n"}
+,{"stream_name":"stdout","time":4353.434833823,"data":"  bench/figures/e2_scaling.png\n"}
+,{"stream_name":"stdout","time":4353.434840546,"data":"  bench/results/summary.md\n"}
+,{"stream_name":"stdout","time":4353.623333236,"data":"===== plot_cpu: exit 0 after 2 s\n"}
+,{"stream_name":"stdout","time":4355.514244787,"data":"\n"}
+,{"stream_name":"stdout","time":4355.514336691,"data":"All steps done in 72.6 min; results in /kaggle/working/gpu_results\n"}
+,{"stream_name":"stdout","time":4355.514519572,"data":"  ok   install (30.0 s)\n"}
+,{"stream_name":"stdout","time":4355.514532548,"data":"  ok   versions (16.7 s)\n"}
+,{"stream_name":"stdout","time":4355.514537815,"data":"  ok   download_model (26.3 s)\n"}
+,{"stream_name":"stdout","time":4355.514542841,"data":"  ok   make_reference_gpu (21.0 s)\n"}
+,{"stream_name":"stdout","time":4355.514548497,"data":"  FAIL pytest_two_gpus (14.6 s)\n"}
+,{"stream_name":"stdout","time":4355.514553931,"data":"  ok   bench_two_gpus (1748.7 s)\n"}
+,{"stream_name":"stdout","time":4355.514559546,"data":"  ok   bench_one_gpu_e1 (177.4 s)\n"}
+,{"stream_name":"stdout","time":4355.514565387,"data":"  ok   bench_one_gpu_e2 (73.5 s)\n"}
+,{"stream_name":"stdout","time":4355.514571152,"data":"  ok   plot_one_gpu (1.8 s)\n"}
+,{"stream_name":"stdout","time":4355.514576481,"data":"  ok   bench_cpu_e1 (836.6 s)\n"}
+,{"stream_name":"stdout","time":4355.514581787,"data":"  ok   bench_cpu_e2 (1402.7 s)\n"}
+,{"stream_name":"stdout","time":4355.514586529,"data":"  ok   plot_cpu (1.9 s)\n"}
+,{"stream_name":"stdout","time":4355.514591217,"data":"  FAIL total (4352.2 s)\n"}
+,{"stream_name":"stderr","time":4357.839956235,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4357.839987372,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4358.069757483,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4358.069802885,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4358.911644824,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4359.882937559,"data":"[NbConvertApp] Writing 362401 bytes to __results__.html\n"}
+]

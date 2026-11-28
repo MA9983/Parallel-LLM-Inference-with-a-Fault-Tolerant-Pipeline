@@ -1,0 +1,26 @@
+  pipeline 'e2' up (defaults)
+   1 clients run 1/5:   84.1 tok/s
+   1 clients run 2/5:   84.7 tok/s
+   1 clients run 3/5:   85.2 tok/s
+   1 clients run 4/5:   86.3 tok/s
+   1 clients run 5/5:   86.8 tok/s
+   2 clients run 1/5:  139.0 tok/s
+   2 clients run 2/5:  134.2 tok/s
+   2 clients run 3/5:  135.3 tok/s
+   2 clients run 4/5:  141.8 tok/s
+   2 clients run 5/5:  137.0 tok/s
+   4 clients run 1/5:  140.5 tok/s
+   4 clients run 2/5:  142.3 tok/s
+   4 clients run 3/5:  136.9 tok/s
+   4 clients run 4/5:  137.0 tok/s
+   4 clients run 5/5:  141.8 tok/s
+   8 clients run 1/5:  145.6 tok/s
+   8 clients run 2/5:  143.7 tok/s
+   8 clients run 3/5:  141.3 tok/s
+   8 clients run 4/5:  138.7 tok/s
+   8 clients run 5/5:  144.7 tok/s
+  16 clients run 1/5:  137.5 tok/s
+  16 clients run 2/5:  135.9 tok/s
+  16 clients run 3/5:  140.9 tok/s
+  16 clients run 4/5:  137.3 tok/s
+  16 clients run 5/5:  135.3 tok/s

@@ -1,0 +1,11 @@
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2611.10it/s]
+  single_process
+  split_inprocess
+  pipeline 'e1' up (defaults)
+  pipeline_local run 1/5
+  pipeline_local run 2/5
+  pipeline_local run 3/5
+  pipeline_local run 4/5
+  pipeline_local run 5/5

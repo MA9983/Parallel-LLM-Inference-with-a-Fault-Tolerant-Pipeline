@@ -106,6 +106,12 @@ about 27 tokens/s from four clients on, and a crash costs the client a pause of 
 over half of the requests politely and never crashed, never returned a wrong token and never mistook
 overload for a failure.
 
+We then ran the same code with each worker on its own GPU (two NVIDIA T4s on Kaggle). All 114 tests
+passed there and every output was again identical to single-process inference. The GPUs cut the
+per-token time from 84\,ms to 11\,ms, but two GPUs were barely faster than one: each stage now
+computes a token in about 4--5\,ms, so the fixed cost of the RPC hop (about 3.3\,ms per token) and the
+host CPU, not the GPUs, limit the pipeline for a model this small.
+
 \tableofcontents
 \newpage
 
@@ -147,6 +153,9 @@ measured.
   \item 114 automated tests covering the seven test cases of our proposal (Section~\ref{sec:correctness})
         and six benchmark experiments whose every number comes from a committed CSV file
         (Section~\ref{sec:performance}).
+  \item A multi-GPU run: each worker on its own GPU, with the tests and benchmarks repeated on two
+        NVIDIA T4s and compared with one shared GPU and with the CPU on the same machine
+        (Section~\ref{sec:gpu}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------
@@ -421,8 +430,8 @@ runs used one machine.
 \section{Implementation}
 \label{sec:impl}
 
-The system is written in Python with PyTorch (CPU build) and Hugging Face \code{transformers} for the
-GPT-2 weights, \code{grpcio} for RPC, \code{pytest} for tests and \code{pandas}/\code{matplotlib} for
+The system is written in Python with PyTorch (the CPU build locally, the CUDA build for the GPU run of
+Section~\ref{sec:gpu}) and Hugging Face \code{transformers} for the GPT-2 weights, \code{grpcio} for RPC, \code{pytest} for tests and \code{pandas}/\code{matplotlib} for
 the analysis. All library versions are pinned in \code{requirements.txt}. Workers use synchronous gRPC
 servers with a thread pool; the coordinator uses \code{grpc.aio} and runs every client request as its own
 \code{asyncio} task.
@@ -434,16 +443,17 @@ servers with a thread pool; the coordinator uses \code{grpc.aio} and runs every 
 \toprule
 \textbf{Path} & \textbf{Role} & \textbf{Lines} \\
 \midrule
-\code{src/model\_core.py}    & GPT-2 forward pass with our own KV cache; single-process reference model & 151 \\
-\code{src/stages.py}         & \code{Stage1} / \code{Stage2}: the two halves of the model & 88 \\
+\code{src/model\_core.py}    & GPT-2 forward pass with our own KV cache; single-process reference model & 152 \\
+\code{src/stages.py}         & \code{Stage1} / \code{Stage2}: the two halves of the model, on CPU or one GPU & 113 \\
 \code{src/serialization.py}  & tensor $\leftrightarrow$ bytes (float32 exact, optional float16) & 36 \\
-\code{src/worker.py}         & worker server: bounded queue, compute thread, step rules, A$\to$B forwarding & 311 \\
+\code{src/worker.py}         & worker server: bounded queue, compute thread, step rules, A$\to$B forwarding & 322 \\
 \code{src/coordinator.py}    & request loop, retries, gap resend, heartbeats, recovery, admission control & 369 \\
-\code{src/launcher.py}       & supervisor (start, kill, restart workers) and one-command start-up & 159 \\
+\code{src/launcher.py}       & supervisor (start, kill, restart workers) and one-command start-up; one GPU per worker & 175 \\
 \code{src/client.py}         & streaming command-line client & 68 \\
 \code{proto/pipeline.proto}  & all messages and services & 144 \\
 \code{tests/}                & 10 test files, 114 tests & 879 \\
-\code{bench/}                & six experiments, shared harness, plotting & 1{,}054 \\
+\code{bench/}                & six experiments, shared harness, plotting (CPU and GPU runs) & 1{,}187 \\
+\code{scripts/kaggle\_*.py}  & pack the project, run everything on Kaggle's two GPUs & 270 \\
 \bottomrule
 \end{tabularx}
 \caption{Code layout (hand-written code only; generated gRPC code excluded).}
@@ -453,6 +463,7 @@ The whole system starts with one command, and the client streams tokens as they 
 \begin{lstlisting}[style=shell]
 python -m src.launcher                                      # Worker A, Worker B, coordinator
 python -m src.client "The capital of France is" --stats     # stream tokens with per-token timings
+python -m src.launcher --device cuda --gpus 0,1             # same, Worker A on GPU 0 and B on GPU 1
 \end{lstlisting}
 
 % ---------------------------------------------------------------------------------------------------
@@ -486,7 +497,8 @@ test below compares token IDs with this file exactly; there is no tolerance.
 Beyond these, the suite checks the in-process split for several split points, serialization round
 trips, cache release after every request, and the gap handling of Table~\ref{tab:coord} (Worker A
 behind $\rightarrow$ only missing steps resent; Worker B behind $\rightarrow$ replay). In total there are
-114 tests; the full suite passes and takes about six minutes.
+114 tests; the full suite passes and takes about six minutes, both on the CPU and with the workers on
+two GPUs (Section~\ref{sec:gpu}).
 
 \paragraph{Replay is exact.} Exact recovery depends on one assumption: that rebuilding the cache with a
 single long prefill gives the same tokens as building it one decode step at a time. Floating-point sums
@@ -499,7 +511,8 @@ same held in every crash test and in all 30 kills of experiment E5.
 \section{Performance evaluation}
 \label{sec:performance}
 
-\paragraph{Setup.} All experiments ran on one 4-core laptop, CPU only, with the coordinator and both
+\paragraph{Setup.} The experiments in this section ran on one 4-core laptop, CPU only (Section~\ref{sec:gpu}
+repeats them on two GPUs), with the coordinator and both
 workers on the same machine and talking over the loopback interface. Each worker uses 4 PyTorch threads.
 Every experiment was repeated 5 times; we report the mean and the 95th percentile (p95). Raw rows (one per
 token, per request and per run) are in \code{bench/results/*.csv}, and every graph and table here is
@@ -575,7 +588,9 @@ threads on the same 4 cores, so when they work at the same time they share the C
 separate hardware. Pipelining overlaps \emph{stages}; it cannot create compute that is not there. On
 two machines (or two GPUs), each stage would keep its own hardware, and throughput should approach the
 bottleneck-stage limit. This is the most important lesson of the benchmarks: model parallelism pays off
-when the stages run on separate devices, not when they time-share one.
+when the stages run on separate devices, not when they time-share one. Section~\ref{sec:gpu} tests the
+two-GPU case and finds a second condition: each stage must also have enough work to hide the fixed
+cost of the RPC between them.
 
 \subsection{E4: communication cost}
 
@@ -713,6 +728,120 @@ balanced) lowers the bottleneck by 17\%, which would raise the ideal throughput 
 about 53\,tokens/s on separate hardware. All 100 runs were correct.
 
 % ---------------------------------------------------------------------------------------------------
+\section{Running on two GPUs}
+\label{sec:gpu}
+
+Splitting a model across GPUs is how large language models are served in practice, so we repeated the
+experiments with each worker on its own GPU. The distributed part of the system did not change at all:
+the coordinator, the protocol, the step rules, backpressure and recovery are the same code. Only where the
+arithmetic runs changed.
+
+\paragraph{What changed.} Workers take a \code{-{}-device} option, and the launcher's
+\code{-{}-device cuda -{}-gpus 0,1} starts Worker A with only GPU~0 visible and Worker B with only GPU~1
+visible (through \code{CUDA\_VISIBLE\_DEVICES}), so a restarted worker always comes back on the same GPU.
+Each worker loads the weights on the CPU and moves only its own layers to its GPU; its KV caches live in
+GPU memory. Activations are copied to host memory, serialised exactly as before and sent over gRPC, so a
+decode step still moves 3{,}072 bytes; Worker B copies them onto its GPU. Setting the environment variables
+\code{PIPELINE\_DEVICE} and \code{PIPELINE\_GPUS} switches the whole test suite and every benchmark to the
+GPUs. The change is fewer than 100 lines.
+
+\paragraph{Setup.} A Kaggle notebook with two NVIDIA Tesla T4 GPUs (15\,GB each), an Intel Xeon at
+2.0\,GHz with 4 virtual CPUs (2 physical cores, two hyperthreads each) and 31\,GB of RAM; Python 3.13,
+PyTorch 2.11 with CUDA 13.0, and the same pinned \code{transformers} and \code{grpcio} versions as
+before. \code{scripts/kaggle\_push.py} packs the project into a private Kaggle script and
+\code{scripts/kaggle\_gpu\_run.py} runs it there. We ran the full test suite and every benchmark with two
+GPUs, and E1 and E2 again with both workers sharing GPU~0 and with the CPU only, all on the same machine and
+with 5 repeats as before. The raw results are in \code{bench/results\_kaggle/}, and
+\code{python -m bench.plot\_gpu} makes the graph and tables below from them.
+
+\paragraph{Correctness.} GPU arithmetic adds numbers in a different order from the CPU, which could in
+principle flip a close argmax. We therefore regenerated the reference outputs with the single-process model
+on the GPU and compared them with the CPU references: all 20 prompts were identical for all 50 tokens. With
+the workers on two GPUs, all \textbf{114 tests passed}, every request in every benchmark matched the
+reference, and all 30 kills of E5 recovered with identical output, so replay is exact on GPUs too.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{gpu_comparison.png}
+\caption{CPU only, one GPU shared by both workers, and one GPU per worker, all on the same Kaggle
+machine. Left: E1, one request at a time (100 requests per bar). Right: E2, $N$ clients at once, 5 runs per
+point.}
+\label{fig:gpu}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{4}{c}{E1, one request (ms)} & \multicolumn{2}{c}{E2 (tok/s)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Setup & 1 process & pipeline & TTFT & overhead & 1 client & best (clients) \\
+\midrule
+CPU only (4 vCPUs)        & 32.1 & 83.6 & 98.6 & +51.5 & 11.9 & 11.9 (1) \\
+one GPU, shared           & 7.8  & 11.3 & 12.7 & +3.4  & 85.4 & 142.8 (8) \\
+two GPUs, one per worker  & 8.1  & 11.4 & 12.6 & +3.3  & 88.6 & 146.6 (2) \\
+\bottomrule
+\end{tabular}
+\caption{GPU run, per-token means. ``1 process'' is the whole model in one process, ``TTFT'' is the
+pipeline's time to first token, and ``overhead'' is the pipeline minus the same split run in one process.
+All 900 E1 requests and all 75 E2 runs were correct.}
+\label{tab:gpu}
+\end{table}
+
+\paragraph{GPUs remove the compute, not the overhead.} On the GPUs a stage computes one decode step in
+about 4--5\,ms (Worker A 4.1\,ms, Worker B 4.7\,ms) instead of 36--44\,ms on this machine's CPU. The
+pipeline overhead stays at about 3.3\,ms per token, close to the 4.5\,ms we measured on the laptop: it is
+the fixed cost of two RPCs, serialisation, the copies between GPU and host memory, and Python in three
+processes, and it does not shrink with faster arithmetic. It was 12\% of a token's time on the laptop; on the
+GPUs it is 41\% (8.1\,ms in one process, 11.4\,ms as a pipeline).
+
+\paragraph{Two GPUs are barely faster than one.} From 1 to 8 clients, one GPU per worker gives 1--7\% more
+throughput than one shared GPU; for a single request (11.4 against 11.3\,ms) and at 16 clients (134 against
+137\,tok/s) the two are within noise. With
+the stages on separate GPUs, their compute times grow less when several clients are active (at 2 clients,
+5.0 and 5.8\,ms against 5.6 and 6.0\,ms on a shared GPU), the effect E2 predicted, but the effect is small
+because neither GPU is busy. \code{nvidia-smi}, sampled once a second during the two-GPU benchmarks, showed
+GPU~0 at 16\% utilisation on average when in use (55\% at most) and GPU~1 at 18\% (36\% at most), with at
+most 1.3\,GB and 0.5\,GB of memory used (GPU~0 also ran E1's single-process baselines). Throughput levels off
+at about 145\,tok/s from two clients on, below the 170--210\,tok/s that the slower stage would allow
+(Worker B takes 4.7\,ms per step alone and 5.8\,ms under load). With the GPUs mostly idle, the limit is on the host side: gRPC, protobuf and Python in the
+coordinator and both workers, sharing 4 virtual CPUs. We did not profile the CPU side further.
+
+\paragraph{The CPU-only run shows E2's lesson more strongly.} This machine has only 2 physical cores, and
+each worker runs 4 PyTorch threads, so the two workers fight over the cores even with one client: the
+pipeline takes 83.6\,ms per token against 32.1\,ms in one process, and throughput \emph{falls} as clients
+are added, from 11.9 to about 5--6\,tok/s.
+
+\paragraph{Recovery is slower to restart on a GPU.} Detection is unchanged (1.11\,s). Restarting a worker
+takes 9.4\,s instead of 4.2\,s on the laptop, because the new process must also set up CUDA and copy its
+weights to the GPU, and it makes up 88\% of the 10.7\,s pause the client sees. Replay takes 146--168\,ms, more
+than on the laptop's CPU (73--129\,ms) although the GPU computes faster; the replay is the first computation in
+a fresh CUDA process and most likely pays one-time GPU setup costs (we did not profile this). A hot standby
+worker would help even more on GPUs than on the CPU.
+
+\paragraph{Overload and the other experiments.} E6's arrival rates were chosen for the CPU pipeline's
+capacity of about 1.1 requests/s, which the GPU pipeline far exceeds: all 1{,}701 offered requests were
+served, with none rejected, failed or wrong, no false recoveries, 75 BUSY retries in total and under 2\,MB of
+memory growth. Overload handling on GPUs is still covered by Test~7, which slows Worker~B down on purpose
+and passed. E4's byte counts are unchanged, as expected, and a 256-token prefill takes 30.8\,ms instead of
+392.9\,ms. All four split points give 10.8--11.0\,ms per token: differences of about a millisecond in stage
+compute disappear behind the fixed overhead.
+
+\paragraph{What this means for multi-GPU inference.} The mechanisms carry over to GPUs unchanged, and the
+run shows when splitting pays: the work per stage must be large compared with the cost of passing
+activations between stages. That is the case for the models that are split in practice, which do not fit on
+one GPU at all; a 70-billion-parameter model needs about 140\,GB for its weights in 16-bit precision. GPT-2
+small needs 0.5\,GB, so on GPUs a split only adds the RPC hop. Production systems also move activations
+directly from GPU to GPU with collective-communication libraries such as NCCL, and batch many requests into
+each step to keep the GPUs busy; our activations go through host memory and gRPC, and each worker computes one
+request's step at a time, which is why the GPUs sat at 16--18\% utilisation. Micro-batching (not implemented)
+is the change that would raise it. We kept separate RPC endpoints on purpose: with a collective library the
+workers form one fixed group, and when one process dies the group breaks for every member, whereas with RPC a
+crashed worker is replaced on its own while the other keeps running, which is what keeps restart-and-replay
+recovery simple.
+
+% ---------------------------------------------------------------------------------------------------
 \section{Discussion}
 \label{sec:discussion}
 
@@ -721,7 +850,9 @@ request is 12\% slower and concurrency gains only 12\%, because both stages comp
 The value of the system is not speed at this scale but that it reproduces, in miniature, what any split
 model must solve, and that every mechanism is shown to work. The results say exactly when splitting pays:
 when the model does not fit on one device, and when stages run on separate hardware so that pipelining can
-overlap them. The bytes sent between stages (3\,KB per decode step) are small enough that two machines
+overlap them. The GPU run adds a third condition: each stage must have enough work to hide the fixed cost of
+passing activations along. On two T4s each stage took only 4--5\,ms per token, so the 3.3\,ms RPC hop, not
+the GPUs, set the pace (Section~\ref{sec:gpu}). The bytes sent between stages (3\,KB per decode step) are small enough that two machines
 on an ordinary network would not be limited by bandwidth during decoding; prefills and replays are the
 traffic to plan for.
 
@@ -749,8 +880,11 @@ traffic to plan for.
   \item \textbf{The coordinator is a single point of failure.} It is assumed reliable; if it crashes,
         in-flight requests are lost (the workers' caches expire after 60\,s).
   \item \textbf{One machine only.} All measurements used loopback, so they include no real network
-        latency or bandwidth limits, and the two stages share CPU cores. The benchmark harness supports
-        an external two-machine run (\code{bench.e1\_baseline --external}), but we did not run it.
+        latency or bandwidth limits, and the two stages share CPU cores; in the GPU run both GPUs were in one
+        machine with only 4 virtual CPUs for the three processes. The benchmark harness supports an external
+        two-machine run (\code{bench.e1\_baseline -{}-external}), but we did not run it.
+  \item \textbf{Activations go through host memory.} On GPUs every step copies activations from GPU to host,
+        through gRPC, and back to the other GPU; there is no direct GPU-to-GPU transfer.
   \item \textbf{No micro-batching (E3).} Each worker computes one request's step at a time.
   \item \textbf{Slow restart.} Recovery time is dominated by reloading the weights.
   \item \textbf{Both stages replay.} When only one worker crashes, the survivor's cache is still valid but
@@ -770,6 +904,9 @@ traffic to plan for.
         (with padding and attention masks), the standard way to raise utilisation.
   \item \textbf{Two machines and an 8/4 split}, to measure real network cost and pipelining on separate
         hardware.
+  \item \textbf{A larger model on the GPUs.} GPT-2 XL (1.5B parameters, about 6\,GB in float32) has the
+        same block structure and would give each GPU stage enough work to show the benefit of splitting;
+        with micro-batching it would also raise GPU utilisation above the 16--18\% we measured.
   \item \textbf{A replicated coordinator} (for example, a request log replicated with Raft) to remove the
         single point of failure.
 \end{itemize}
@@ -784,7 +921,10 @@ rebuilds lost KV caches exactly. The pipeline matched single-process inference t
 test and benchmark run, including 30 crash recoveries and more than 1{,}100 requests under overload, and
 never delivered a token twice. The measurements quantify what distribution costs (4.5\,ms per token,
 3\,KB per decode step, about 5.4\,s per crash, mostly weight loading) and show that, on shared hardware,
-pipelining is limited by compute contention rather than by communication.
+pipelining is limited by compute contention rather than by communication. Run with one GPU per worker,
+the same system stayed exact and fault-tolerant and was seven times faster per token, and it showed the
+other side of the trade-off: once each stage computes in a few milliseconds, the fixed cost of the RPC hop
+and the host CPU, not the GPUs, limit a pipeline for a model this small.
 
 % ---------------------------------------------------------------------------------------------------
 \appendix
@@ -824,14 +964,12 @@ python3 -m venv .venv && ./.venv/bin/python -m pip install -r requirements.txt
 ./.venv/bin/python -m pytest -q                  # 114 tests, about 6 minutes
 ./.venv/bin/python -m bench.run_all              # every experiment, 5 repeats (about 45 minutes)
 ./.venv/bin/python -m bench.plot                 # graphs and summary.md from the CSV files
+
+# Two GPUs: pack the project and run tests + benchmarks on Kaggle's "GPU T4 x2"
+python scripts/kaggle_push.py                     # needs the Kaggle CLI and ~/.kaggle/kaggle.json
+kaggle kernels output <user>/parallel-llm-pipeline-gpu -p bench/results_kaggle
+./.venv/bin/python -m bench.plot_gpu             # GPU graph and summary_gpu.md
+# On any machine with GPUs:  PIPELINE_DEVICE=cuda PIPELINE_GPUS=0,1 python -m pytest -q
 \end{lstlisting}
-
-\section{Team contributions}
-
-Following the commit history of the repository: Mohd Ahmad set up the project (environment, pinned
-versions, test prompts), added gap handling that resends only missing steps at Worker A, fixed false
-recoveries after a restart, and built and ran all benchmarks (Phase 8). Ishaan Giri implemented the
-reference model, the two stages, the gRPC protocol, workers, coordinator, launcher and client, the
-backpressure and recovery mechanisms, and the test suite for Tests 1--7 (Phases 1--6).
 
 \end{document}

@@ -1,0 +1,106 @@
+{
+ "prompts": 20,
+ "identical": 20,
+ "rows": [
+  {
+   "prompt": "The quick brown fox",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "Once upon a time, in a small village by the sea,",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The capital of France is",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "In distributed systems, a consensus algorithm is used to",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "def fibonacci(n):",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The weather today is",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "Scientists have recently discovered a new species of",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The most important lesson I learned in college was",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "To make a cup of tea, first",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "Artificial intelligence will change the world because",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The history of the Roman Empire begins with",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "My favourite book is",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "When the server crashed at midnight, the engineers",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "A computer network is a set of computers that",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The football match ended with a score of",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "In 1969, astronauts landed on the Moon. The mission",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The recipe calls for two cups of flour, one egg and",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "Machine learning models are trained on large datasets so that they can learn patterns which they later use to",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "Dear hiring manager, I am writing to apply for the position of",
+   "identical": true,
+   "first_different_step": null
+  },
+  {
+   "prompt": "The train left the station at exactly seven o'clock, and as it moved slowly past the empty platforms, the old man by the window",
+   "identical": true,
+   "first_different_step": null
+  }
+ ]
+}

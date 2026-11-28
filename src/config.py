@@ -1,5 +1,6 @@
 """Shared constants for every component (workers, coordinator, tests, benchmarks)."""
 
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,12 @@ WORKER_START_TIMEOUT_S = 120.0
 IDLE_TIMEOUT_S = 60.0
 # PyTorch CPU threads per worker; both workers usually share one machine, so each gets a part of it.
 TORCH_THREADS = 4
+
+# Where the maths runs: "cpu" (default) or "cuda". With cuda, the launcher gives each worker its own GPU:
+# Worker A gets GPU_A and Worker B gets GPU_B (set both to the same index to share one GPU).
+# The environment variables let tests and benchmarks, which start the launcher as a subprocess, switch too.
+DEVICE = os.environ.get("PIPELINE_DEVICE", "cpu")
+GPU_A, GPU_B = (os.environ.get("PIPELINE_GPUS", "0,1").split(",") + ["0"])[:2]
 
 # Default ports (coordinator, Worker A, Worker B)
 COORDINATOR_PORT = 50050

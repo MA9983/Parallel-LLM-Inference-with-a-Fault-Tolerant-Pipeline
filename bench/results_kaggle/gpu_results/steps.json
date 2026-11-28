@@ -1,0 +1,79 @@
+[
+ {
+  "step": "install",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 30.0
+ },
+ {
+  "step": "versions",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 16.7
+ },
+ {
+  "step": "download_model",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 26.3
+ },
+ {
+  "step": "make_reference_gpu",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 21.0
+ },
+ {
+  "step": "pytest_two_gpus",
+  "ok": false,
+  "exit_code": 2,
+  "seconds": 14.6
+ },
+ {
+  "step": "bench_two_gpus",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 1748.7
+ },
+ {
+  "step": "bench_one_gpu_e1",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 177.4
+ },
+ {
+  "step": "bench_one_gpu_e2",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 73.5
+ },
+ {
+  "step": "plot_one_gpu",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 1.8
+ },
+ {
+  "step": "bench_cpu_e1",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 836.6
+ },
+ {
+  "step": "bench_cpu_e2",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 1402.7
+ },
+ {
+  "step": "plot_cpu",
+  "ok": true,
+  "exit_code": 0,
+  "seconds": 1.9
+ },
+ {
+  "step": "total",
+  "ok": false,
+  "seconds": 4352.2
+ }
+]

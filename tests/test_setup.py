@@ -49,7 +49,7 @@ def test_prompts_file(tokenizer):
 
 
 def test_greedy_generation_is_deterministic(model, tokenizer):
-    ids = tokenizer("The capital of France is", return_tensors="pt")["input_ids"]
+    ids = tokenizer("The capital of France is", return_tensors="pt")["input_ids"].to(model.device)
     with torch.no_grad():
         runs = [
             model.generate(ids, max_new_tokens=10, do_sample=False, pad_token_id=tokenizer.eos_token_id)
