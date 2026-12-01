@@ -31,9 +31,20 @@ conda create -p ./.venv python=3.11 -y
 | `tests/` | pytest suite (correctness, concurrency, crash, duplicate and overload tests) |
 | `bench/` | Benchmark scripts; raw CSV results in `bench/results/` (laptop CPU) and `bench/results_kaggle/` (two GPUs) |
 | `data/` | `prompts.json` (20 test prompts) and, from Phase 1, `reference_outputs.json` |
-| `scripts/` | Helper scripts: `download_model.py`, `make_reference.py`, and the Kaggle GPU run (`kaggle_push.py`, `kaggle_gpu_run.py`) |
+| `scripts/` | Helper scripts: `download_model.py`, `make_reference.py`, the live demo (`demo.py`) and the Kaggle GPU run (`kaggle_push.py`, `kaggle_gpu_run.py`) |
 | `models/` | Local GPT-2 weights (git-ignored) |
 | `docs/` | Proposal, concept guide, final report (`Team4_Final_Report.pdf`, LaTeX source in `docs/report/`) |
+
+## Demo
+
+```bash
+./.venv/bin/python scripts/demo.py           # about 1 minute; add --pause to wait for Enter between parts
+```
+
+Starts the pipeline and shows, with live checks against the single-process output: the same text from one
+process and from the pipeline, five users at once, `kill -9` of Worker B in the middle of a reply (the reply
+pauses about 5 s, continues in epoch 2 and is still exact), and 40 requests at once (16 served, the rest
+refused with "server busy", nothing breaks). The coordinator's log goes to `logs/demo_launcher.log`.
 
 ## Benchmarks
 
@@ -96,4 +107,4 @@ and the host CPU set the pace. See Section 7 of the report.
 - [ ] Phase 7: micro-batching (optional, skipped for now)
 - [x] Phase 8: benchmarks (E1, E2, E4, E5, E6 and the split-point bonus)
 - [x] Multi-GPU run: one GPU per worker, tests and benchmarks on Kaggle's two T4s
-- [ ] Phase 9: report done (`docs/Team4_Final_Report.pdf`); demo script still to do
+- [x] Phase 9: report (`docs/Team4_Final_Report.pdf`) and live demo (`scripts/demo.py`)
